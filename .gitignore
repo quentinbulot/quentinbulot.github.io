@@ -1,0 +1,15 @@
+# Dépendances et build
+node_modules/
+dist/
+
+# Photos perso (chambre, famille) : ne jamais publier
+docs/design/refs/
+
+# Système
+.DS_Store
+Thumbs.db
+
+# Secrets : tous les .env (server/.env, .env.development…) sauf l'exemple
+.env
+.env.*
+!.env.example

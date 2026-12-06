@@ -1,0 +1,30 @@
+{
+  "id": "portfolio",
+  "ordre": 1,
+  "titre": "Ce portfolio",
+  "accroche": "Un portfolio jouable en pixel art : on se réveille dans ma chambre, on allume mon PC, et tout mon travail est dans son OS.",
+  "realisations": [
+    "Développé le jeu et l'OS en JavaScript avec Phaser 4 et Vite",
+    "Créé une API REST Node/Express qui sert les projets, avec repli sur des fichiers JSON si le serveur dort",
+    "Rendu l'OS accessible : clavier, lecteur d'écran, mobile",
+    "Travaillé avec Claude (IA) comme binôme : cadrage, relecture et conseils, le code et les choix restant les miens"
+  ],
+  "langages": [
+    "JavaScript",
+    "HTML/CSS"
+  ],
+  "outils": [
+    "Phaser 4",
+    "Vite",
+    "Node.js",
+    "Express",
+    "Claude"
+  ],
+  "liens": [
+    {
+      "label": "Code source",
+      "url": "https://github.com/quentinbulot/quentinbulot.github.io"
+    }
+  ],
+  "visuel": "assets/projets/portfolio.png"
+}

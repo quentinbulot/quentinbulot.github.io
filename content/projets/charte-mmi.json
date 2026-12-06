@@ -1,0 +1,22 @@
+{
+  "id": "charte-mmi",
+  "ordre": 6,
+  "titre": "Charte graphique MMI",
+  "accroche": "Proposition d'identité visuelle pour la formation MMI : logo, typographies, couleurs et déclinaisons.",
+  "realisations": [
+    "Créé le logo et justifié le choix des couleurs et des typographies",
+    "Défini les règles d'usage et les déclinaisons sur différents supports"
+  ],
+  "langages": [],
+  "outils": [
+    "Illustrator",
+    "Photoshop"
+  ],
+  "liens": [
+    {
+      "label": "Voir le PDF",
+      "url": "assets/projets/charte-graphique.pdf"
+    }
+  ],
+  "visuel": "assets/projets/charte-mmi.jpg"
+}

@@ -1,0 +1,23 @@
+{
+  "name": "portfolio-api",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch --env-file-if-exists=.env index.js",
+    "start": "node index.js",
+    "db:importer": "node --env-file=.env scripts/importer.js",
+    "admin:mdp": "node scripts/mot-de-passe.js",
+    "db:exporter": "node --env-file=.env scripts/exporter.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^5.1.0",
+    "express-rate-limit": "^8.2.0",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.16.0"
+  }
+}

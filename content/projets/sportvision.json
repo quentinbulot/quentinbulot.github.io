@@ -1,0 +1,29 @@
+{
+  "id": "sportvision",
+  "ordre": 5,
+  "titre": "SportVision",
+  "accroche": "Un blog WordPress sur les nouvelles technologies du sport, avec un espace abonnés premium.",
+  "realisations": [
+    "Codé seul un thème WordPress sur mesure en PHP et CSS : accueil, articles, planning des thèmes de l'année, À propos",
+    "Mis en place la connexion et un abonnement payant qui débloque des articles premium",
+    "Créé une page d'erreur 404 personnalisée"
+  ],
+  "langages": [
+    "HTML/CSS",
+    "PHP"
+  ],
+  "outils": [
+    "WordPress"
+  ],
+  "liens": [
+    {
+      "label": "Voir le site",
+      "url": "https://sportvision-blog.freedev.app/"
+    },
+    {
+      "label": "Code source",
+      "url": "https://github.com/quentinbulot/sportvision"
+    }
+  ],
+  "visuel": "assets/projets/sportvision.jpg"
+}

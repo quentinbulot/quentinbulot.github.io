@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="fr"><meta charset="utf-8"><title>Sons du portfolio</title>
+<style>body{background:#1b2a4a;color:#fff;font:18px monospace;padding:2em}button{display:block;margin:.6em 0;padding:.6em 1em;font:inherit;background:#2ec4b6;border:3px solid #fff;cursor:pointer}</style>
+<h1>Sons du portfolio (aperçu)</h1>
+<script>
+// Un bouton par son ; « pas » et « dialogue » sont joués en série, comme en jeu
+const sons = {pas:4, dialogue:6, 'pc-allumage':1, 'fenetre-ouvrir':1, 'fenetre-fermer':1, 'notification-a':1, 'notification-b':1};
+for (const [nom, fois] of Object.entries(sons)) {
+  const b = document.createElement('button');
+  b.textContent = nom + (fois > 1 ? ` (x${fois})` : '');
+  b.onclick = () => { for (let i = 0; i < fois; i++) setTimeout(() => new Audio((nom === 'pas' ? 'pas-' + (i % 2 + 1) : nom) + '.wav').play(), i * (nom === 'pas' ? 250 : 70)); };
+  document.body.append(b);
+}
+</script></html>

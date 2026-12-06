@@ -1,0 +1,279 @@
+/* Police pixel Pixelify Sans (SIL OFL 1.1, gratuite, accents FR) — licence à côté du fichier */
+@font-face {
+  font-family: 'Pixelify';
+  src: url('/assets/fonts/PixelifySans.ttf') format('truetype');
+  font-display: swap;
+}
+
+/* Calque de l'interface : couvre la fenêtre, mais laisse passer les clics vers le jeu */
+#ui {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  font-family: 'Pixelify', monospace;
+  color: #f2f2f2;
+}
+
+/* Base commune des indices : posés par leur point bas-centre.
+   --z = zoom du jeu (donné par indices.js) : 1 pixel du jeu = var(--z) px à l'écran */
+.indice {
+  --px: calc(var(--z, 4) * 1px);
+  position: fixed;
+  transform: translate(-50%, -100%);
+  display: flex;
+  align-items: center;
+  gap: calc(2 * var(--px));
+  white-space: nowrap;
+  padding: var(--px) calc(2 * var(--px));
+  /* Cadre pixel art en 9 morceaux : coins fixes, milieu étiré (cadre-indice.png, 7×7) */
+  border: calc(3 * var(--px)) solid transparent;
+  border-image: url('/assets/ui/cadre-indice.png') 3 fill / calc(3 * var(--px)) stretch;
+  image-rendering: pixelated;
+  -webkit-font-smoothing: none; /* pixels nets */
+}
+.indice[hidden] { display: none; }
+
+/* Touche pixel art : l'image fait 2 touches de large (relevée | enfoncée) */
+.touche {
+  display: inline-block;
+  width: calc(var(--w) * var(--px));
+  height: calc(12 * var(--px));
+  background-size: 200% 100%;
+  background-position: 0 0;  /* 0 = relevée, 100% = enfoncée */
+  image-rendering: pixelated;
+}
+.touches { display: inline-flex; gap: var(--px); } /* groupe ZQSD, flèches */
+.espace-groupe { width: calc(4 * var(--px)); } /* vide entre « se déplacer » et « interagir » */
+
+/* « E / Espace » : les touches s'enfoncent en rythme, comme si on appuyait */
+.indice-action .touche { animation: appui 1s steps(1) infinite; }
+@keyframes appui { 50% { background-position: 100% 0; } }
+
+/* Texte invisible à l'écran mais lu par les lecteurs d'écran */
+.lu { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* Aide après inactivité : en bas, au centre */
+.indice-aide { transform: translate(-50%, 0); }
+
+/* Accessibilité : pas d'animation si la personne l'a demandé à son système */
+@media (prefers-reduced-motion: reduce) {
+  .indice-action .touche { animation: none; }
+}
+
+/* L'OS du PC (#os) a sa propre feuille : src/os/os.css */
+
+/* ---------- Boîte de dialogue (posée sur le canvas, mesures en pixels « jeu ») ---------- */
+.dialogue {
+  --px: calc(var(--z, 4) * 1px);
+  position: fixed; /* left/top/width/height = ceux du canvas, donnés par dialogue.js */
+  pointer-events: auto; /* toucher ou cliquer sur le jeu = suite du texte */
+  cursor: pointer;
+}
+.dialogue[hidden] { display: none; }
+/* La boîte : 40 px de haut en bas du jeu, cadre pixel 9-slice */
+.dialogue::before {
+  content: '';
+  position: absolute;
+  left: calc(2 * var(--px));
+  right: calc(2 * var(--px));
+  bottom: calc(2 * var(--px));
+  height: calc(40 * var(--px));
+  box-sizing: border-box;
+  border: calc(5 * var(--px)) solid transparent;
+  border-image: url('/assets/ui/cadre-dialogue.png') 5 fill / calc(5 * var(--px)) stretch;
+  image-rendering: pixelated;
+}
+/* Avatar fourni par quentin (67×72, recalé sur sa grille : 1 pixel avatar = 1 pixel jeu),
+   ancré en bas à gauche contre la bordure du bas ; la tête dépasse au-dessus de la boîte. */
+.dialogue-portrait {
+  position: absolute;
+  left: calc(6 * var(--px));
+  bottom: calc(7 * var(--px));
+  width: calc(67 * var(--px));
+  height: calc(72 * var(--px));
+  background: url('/assets/sprites/perso/portrait.png') 0 0 / 100% 100% no-repeat;
+  image-rendering: pixelated;
+}
+
+.dialogue-texte {
+  position: absolute;
+  margin: 0;
+  left: calc(78 * var(--px));
+  right: calc(12 * var(--px));
+  bottom: calc(10 * var(--px));
+  height: calc(28 * var(--px));
+  display: flex;
+  align-items: center;
+  font-size: calc(7 * var(--px));
+  line-height: 1.3;
+  color: #f5f7fa;
+  -webkit-font-smoothing: none;
+}
+/* Petite flèche pixel qui clignote quand la phrase est finie */
+.dialogue-suite {
+  position: absolute;
+  right: calc(9 * var(--px));
+  bottom: calc(8 * var(--px));
+  width: calc(5 * var(--px));
+  height: calc(3 * var(--px));
+  background: #f5f7fa;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  visibility: hidden;
+}
+.dialogue.fini .dialogue-suite { visibility: visible; animation: clignote 0.8s steps(1) infinite; }
+@keyframes clignote { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .dialogue.fini .dialogue-suite { animation: none; }
+}
+
+/* ---------- Calque d'accueil (posé sur le canvas, mesures en pixels « jeu ») ---------- */
+.accueil {
+  --px: calc(var(--z, 4) * 1px);
+  position: fixed;          /* left/top/width/height = ceux du canvas, donnés par accueil.js */
+  display: grid;
+  place-items: center;
+  pointer-events: auto;     /* ici on peut cliquer */
+  background: rgb(24 20 37 / 0.55); /* la chambre reste visible, assombrie */
+  transition: opacity 0.3s steps(3);
+}
+.accueil.ferme { opacity: 0; }
+.accueil-boite {
+  width: calc(150 * var(--px));
+  box-sizing: border-box;
+  padding: calc(4 * var(--px)) calc(6 * var(--px)) calc(5 * var(--px));
+  border: calc(5 * var(--px)) solid transparent;
+  border-image: url('/assets/ui/cadre-dialogue.png') 5 fill / calc(5 * var(--px)) stretch;
+  image-rendering: pixelated;
+  text-align: center;
+  -webkit-font-smoothing: none;
+}
+.accueil h1 {
+  margin: 0;
+  font-size: calc(11 * var(--px));
+  font-weight: normal;
+  line-height: 1;
+  color: #feae34;                 /* jaune de la palette (liens, focus) */
+  text-shadow: var(--px) var(--px) 0 #181425;
+}
+.accueil-sous {
+  margin: calc(2 * var(--px)) 0 calc(5 * var(--px));
+  font-size: calc(5 * var(--px));
+  color: #c0cbdc;
+}
+.accueil-choix { list-style: none; margin: 0; padding: 0; display: grid; gap: calc(3 * var(--px)); }
+.accueil-choix button {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: calc(2 * var(--px)) 0 calc(2 * var(--px)) calc(10 * var(--px));
+  border: 0;
+  background: none;
+  text-align: left;
+  font: inherit;
+  font-size: calc(7 * var(--px));
+  line-height: 1.1;
+  color: #f5f7fa;
+  text-decoration: none;
+  cursor: pointer;
+}
+.accueil-choix small { display: block; font-size: calc(5 * var(--px)); color: #8b9bb4; }
+/* Le curseur ▶ du choix sélectionné (même petit triangle que la flèche des dialogues) */
+.accueil-choix button::before {
+  content: '';
+  position: absolute;
+  left: calc(2 * var(--px));
+  top: calc(4 * var(--px));
+  width: calc(3 * var(--px));
+  height: calc(5 * var(--px));
+  background: #feae34;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+  visibility: hidden;
+}
+.accueil-choix button:focus { outline: none; color: #feae34; } /* le curseur ▶ remplace le contour */
+.accueil-choix button:focus::before { visibility: visible; animation: curseur 0.8s steps(1) infinite; }
+@keyframes curseur { 50% { transform: translateX(var(--px)); } }
+@media (prefers-reduced-motion: reduce) {
+  .accueil-choix button:focus::before { animation: none; }
+}
+
+/* ---------- Bouton son (bouton-son.js) : 14×14 px « jeu », 2 états dans l'image ---------- */
+.bouton-son {
+  --px: calc(var(--z, 4) * 1px);
+  position: fixed;
+  z-index: 100000; /* au-dessus de l'OS et de ses fenêtres */
+  width: calc(14 * var(--px));
+  height: calc(14 * var(--px));
+  padding: 0;
+  border: 0;
+  background: url('/assets/ui/bouton-son.png') 0 0 / 200% 100%; /* 0 = coupé */
+  image-rendering: pixelated;
+  pointer-events: auto; /* le calque #ui laisse passer les clics, pas ce bouton */
+  cursor: pointer;
+}
+.bouton-son[aria-pressed="true"] { background-position: 100% 0; } /* actif : les ondes */
+.bouton-son:hover { filter: brightness(0.9); }
+.bouton-son:active { transform: translateY(var(--px)); } /* s'enfonce comme une touche */
+.bouton-son:focus-visible { outline: var(--px) solid #feae34; outline-offset: var(--px); }
+
+/* ---------- Manette tactile (manette.js) : --m = 1 pixel de manette à l'écran ---------- */
+.manette {
+  --m: 3px;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 0;              /* paysage : pas de panneau, juste les 2 boutons dans les coins */
+  pointer-events: none;
+  touch-action: none;     /* le doigt pilote, il ne fait pas défiler ni zoomer la page */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.manette[hidden] { display: none; }
+/* Le PC est allumé : on touche directement l'OS, la manette disparaît */
+body:has(#os:not([hidden])) .manette { display: none; }
+
+.manette-croix,
+.manette-a {
+  position: absolute;
+  bottom: calc(12 * var(--m));
+  pointer-events: auto;
+  image-rendering: pixelated;
+  -webkit-tap-highlight-color: transparent;
+}
+.manette-croix {
+  left: calc(8 * var(--m));
+  width: calc(31 * var(--m));
+  height: calc(31 * var(--m));
+  background: url('/assets/ui/croix.png') 0 0 / 500% 100%; /* 5 images : neutre, haut, bas, gauche, droite */
+}
+.manette-a {
+  right: calc(12 * var(--m));
+  width: calc(19 * var(--m));
+  height: calc(19 * var(--m));
+  padding: 0;
+  border: 0;
+  background: url('/assets/ui/bouton-a.png') 0 0 / 200% 100%; /* relevé | enfoncé */
+  cursor: pointer;
+}
+.manette-a.appui { background-position: 100% 0; }
+
+/* Portrait (façon 3DS) : panneau marine sous le jeu, séparé par une charnière */
+.manette.portrait {
+  height: auto;           /* top = bas du jeu (manette.js), bottom = bas de l'écran */
+  background: #262b44;
+  border-top: calc(2 * var(--m)) solid #181425;
+}
+.manette.portrait .manette-croix,
+.manette.portrait .manette-a { bottom: auto; top: 50%; transform: translateY(-50%); }
+
+/* Téléphone, PC allumé : les fenêtres prennent tout l'écran et le bouton son cacherait
+   leur ×. On le range dans le bord bas du moniteur, comme un bouton physique. */
+@media (max-width: 700px) {
+  body:has(#os:not([hidden])) .bouton-son {
+    --z: 1.5;
+    left: 12px !important;
+    top: auto !important;
+    bottom: 1px;
+  }
+}

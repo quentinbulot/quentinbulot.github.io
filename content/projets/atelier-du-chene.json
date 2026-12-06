@@ -1,0 +1,24 @@
+{
+  "id": "atelier-du-chene",
+  "ordre": 4,
+  "titre": "L'Atelier du Chêne",
+  "accroche": "Site vitrine responsive pour une menuiserie artisanale (client fictif).",
+  "realisations": [
+    "Conçu l'arborescence et l'interface (accueil, équipe, réalisations, tarifs, partenaires, contact)",
+    "Intégré un site responsive, du mobile à l'ordinateur",
+    "Factorisé l'en-tête et le pied de page en composants PHP (includes) réutilisés sur chaque page"
+  ],
+  "langages": [
+    "HTML",
+    "CSS",
+    "PHP"
+  ],
+  "outils": [],
+  "liens": [
+    {
+      "label": "Voir le site",
+      "url": "https://quentinbulot-portfolio.vercel.app/site-art/accueil.html"
+    }
+  ],
+  "visuel": "assets/projets/atelier-du-chene.jpg"
+}

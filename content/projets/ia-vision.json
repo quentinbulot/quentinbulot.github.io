@@ -1,0 +1,26 @@
+{
+  "id": "ia-vision",
+  "ordre": 3,
+  "titre": "IA de reconnaissance d'image",
+  "accroche": "Une IA qui analyse une photo et donne la probabilité qu'elle montre un visage d'homme, un visage de femme ou un objet.",
+  "realisations": [
+    "Entraîné un modèle de classification d'images à partir d'une banque d'images téléchargée",
+    "Amélioré l'apprentissage par augmentation de données (images tirées au hasard et modifiées à chaque passage)",
+    "Déployé le modèle en ligne avec une page de test sur Hugging Face"
+  ],
+  "langages": [
+    "Python"
+  ],
+  "outils": [
+    "TensorFlow",
+    "Hugging Face"
+  ],
+  "liens": [
+    {
+      "label": "Démo",
+      "url": "https://huggingface.co/spaces/nao2434/mon-ia-vision",
+      "info": "La démo peut prendre ~30 s à se réveiller."
+    }
+  ],
+  "visuel": "assets/projets/ia-vision.jpg"
+}

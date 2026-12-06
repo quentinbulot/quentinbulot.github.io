@@ -1,0 +1,30 @@
+{
+  "id": "site-cinema",
+  "ordre": 2,
+  "titre": "Site cinéma",
+  "accroche": "Un site de cinéma relié à une base de données, conçu et codé seul de A à Z.",
+  "realisations": [
+    "Conçu la base de données MySQL (films, séances, utilisateurs)",
+    "Affiché films et horaires avec une pagination côté serveur",
+    "Codé la connexion par session et un espace connecté pour modifier ou supprimer les données"
+  ],
+  "langages": [
+    "PHP",
+    "SQL",
+    "HTML/CSS"
+  ],
+  "outils": [
+    "MySQL"
+  ],
+  "liens": [
+    {
+      "label": "Voir le site",
+      "url": "https://quentin-cinema.freedev.app/"
+    },
+    {
+      "label": "Code source",
+      "url": "https://github.com/quentinbulot/site-cinema"
+    }
+  ],
+  "visuel": "assets/projets/site-cinema.jpg"
+}

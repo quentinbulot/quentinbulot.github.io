@@ -1,0 +1,63 @@
+{
+  "groupes": [
+    {
+      "nom": "Back-end",
+      "elements": [
+        "PHP",
+        "SQL / MySQL",
+        "Sessions et authentification",
+        "Node.js / Express (en cours)"
+      ],
+      "preuves": [
+        "site-cinema",
+        "portfolio"
+      ]
+    },
+    {
+      "nom": "Data / IA",
+      "elements": [
+        "Python",
+        "TensorFlow",
+        "Augmentation de données"
+      ],
+      "preuves": [
+        "ia-vision"
+      ]
+    },
+    {
+      "nom": "Front-end",
+      "elements": [
+        "HTML",
+        "CSS",
+        "JavaScript",
+        "Responsive"
+      ],
+      "preuves": [
+        "atelier-du-chene",
+        "portfolio"
+      ]
+    },
+    {
+      "nom": "Design",
+      "elements": [
+        "Illustrator",
+        "Photoshop",
+        "UI/UX"
+      ],
+      "preuves": [
+        "charte-mmi"
+      ]
+    },
+    {
+      "nom": "Savoir-être",
+      "elements": [
+        "Rigueur",
+        "Travail d'équipe",
+        "Relation client"
+      ],
+      "preuves": [
+        "experiences"
+      ]
+    }
+  ]
+}

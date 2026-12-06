@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- SEO : le nom en premier, c'est ce qu'on tape dans Google -->
+  <title>Quentin Bulot — Développeur web back-end | Portfolio</title>
+  <meta name="description" content="Portfolio de Quentin Bulot, étudiant en BUT MMI et développeur web back-end (PHP, SQL, Node.js). Je cherche un stage de développement à Caen dès avril. Un portfolio jouable en pixel art." />
+  <meta name="author" content="Quentin Bulot" />
+  <link rel="canonical" href="https://quentinbulot.github.io/" />
+  <link rel="icon" type="image/png" href="favicon.png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <meta name="theme-color" content="#181425" />
+  <!-- Aperçu quand on partage le lien (LinkedIn, Discord, Messenger…) : URL absolues obligatoires -->
+  <meta property="og:type" content="profile" />
+  <meta property="og:url" content="https://quentinbulot.github.io/" />
+  <meta property="og:title" content="Quentin Bulot — Développeur web back-end" />
+  <meta property="og:description" content="Mon portfolio jouable en pixel art : entre dans ma chambre, allume mon PC, et découvre mes projets. Je cherche un stage dev à Caen dès avril." />
+  <meta property="og:image" content="https://quentinbulot.github.io/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Ma chambre en pixel art et mon portrait, Quentin Bulot, développeur web back-end" />
+  <meta property="og:locale" content="fr_FR" />
+  <meta property="profile:first_name" content="Quentin" />
+  <meta property="profile:last_name" content="Bulot" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <!--seo-jsonld-->
+  <style>
+    /* Fond sombre, jeu centré */
+    html, body { margin: 0; height: 100%; background: #181425; overflow: hidden; }
+    /* La div prend toute la fenêtre : Phaser calcule le zoom à partir de sa taille */
+    #jeu { width: 100vw; height: 100vh; }
+    /* Texte lu par Google et les lecteurs d'écran, invisible à l'écran (déclaré ici pour ne jamais clignoter) */
+    .lu { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <!-- Phaser insère son canvas dans cette div. Avant lui : la version texte du site (générée au build, voir vite.config.js) -->
+  <main id="jeu"><!--seo-texte--></main>
+  <!-- Calque HTML par-dessus le jeu : indices, dialogues, puis l'OS -->
+  <div id="ui"></div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
