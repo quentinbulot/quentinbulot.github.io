@@ -12,7 +12,7 @@ import Television from '../entities/Television.js';
 import EmoteJojo from '../entities/EmoteJojo.js';
 import { choisirTenueMenu } from '../ui/menu-dressing.js';
 import { TENUES, choisirTenue, tenueActuelle, surChangementTenue } from '../systems/tenues.js';
-import { POSE_JOJO } from '../systems/medias.js';
+import { POSE } from '../systems/tenues-regles.js';
 import { MEUBLES, INTERACTIONS, ECRAN_TELE, LIMITES, PIEDS, CADRE, profondeurMeuble } from './chambre-plan.js';
 import dialogues from '../../content/dialogues.json'; // les répliques, hors du code
 import objets from '../../content/objets.json';       // les bulles des objets (façon Pokémon)
@@ -88,6 +88,8 @@ export default class Chambre extends Phaser.Scene {
     }
     // Une planche de marche par tenue du dressing (tenues-regles.js) : copiée dans « perso-tenue »
     for (const t of TENUES) this.load.image('tenue:' + t.id, t.planche);
+    // …et sa pose JoJo-dachi (touches J O J O) : copiée dans « pose-tenue »
+    for (const t of TENUES) this.load.image('pose:' + t.id, t.pose);
     // La bulle « ! » contient 2 images de 12×14 côte à côte → spritesheet
     this.load.spritesheet('bulle', DOSSIER + 'bulle_exclamation.png', {
       frameWidth: 12,
@@ -210,6 +212,7 @@ export default class Chambre extends Phaser.Scene {
   creerTexturesTenue() {
     const image = (cle) => this.textures.get(cle).getSourceImage();
     this.planchesMarche = Object.fromEntries(TENUES.map((t) => [t.id, image('tenue:' + t.id)]));
+    const poses = Object.fromEntries(TENUES.map((t) => [t.id, image('pose:' + t.id)]));
     const planche = (largeur, hauteur, cle, frameWidth, frameHeight, dessiner) => {
       const canvas = document.createElement('canvas');
       canvas.width = largeur;
@@ -224,17 +227,12 @@ export default class Chambre extends Phaser.Scene {
       ctx.clearRect(0, 0, c.width, c.height);
       return ctx;
     };
-    const { largeur: PL, images: PN } = POSE_JOJO;
     const { largeur: L, hauteur: H } = CADRE;
-    const PH = H; // cases 32×32 : mêmes pieds que la marche
+    const { image: { largeur: PL, hauteur: PH }, images: PN } = POSE; // cases 32×32 : mêmes pieds que la marche
     this.planchesTenue = [
       planche(L * 3, H * 4, 'perso-tenue', L, H, (c, id) => vider(c).drawImage(this.planchesMarche[id], 0, 0)),
-      // Émote JoJo-dachi : chaque tenue garde son image de face (avec l'aura et les ゴゴゴ).
-      // L'ancienne pose dessinée (pose-jojo.png) était celle de l'ancien perso : plus utilisée.
-      planche(PL * PN, PH, 'pose-tenue', PL, PH, (c, id) => {
-        const ctx = vider(c);
-        for (let i = 0; i < PN; i++) ctx.drawImage(this.planchesMarche[id], 0, 0, L, H, i * PL + (PL - L) / 2, 0, L, H);
-      }),
+      // Émote JoJo-dachi : la pose de la tenue (tenues/pose-<id>.png, faite par convertir-tenues.py)
+      planche(PL * PN, PH, 'pose-tenue', PL, PH, (c, id) => vider(c).drawImage(poses[id], 0, 0)),
     ];
     const desabonner = surChangementTenue((id) => {
       for (const { canvas, cle, dessiner } of this.planchesTenue) {

@@ -7,7 +7,7 @@
 #      réduction ni retouche (demande de quentin : « qu'ils ressemblent à ça ») ;
 #    - rangée dans une case 24×32 (pieds en bas, tête centrée) : planche 72×128 ;
 #    - seuls nettoyages : carrés blancs entre les pointes des cheveux, blanc parasite sous les pieds ;
-#    - Classique (perso.png, 16×24) est recopiée au même format 24×32.
+# 2. Pose JoJo-dachi de chaque tenue (pose-<id>.png, 4 images 32×32), faite depuis son image de face.
 #    - sortie 48×96 : lignes bas / haut / gauche / droite, colonnes immobile / pas A / pas B.
 # 2. Portraits de dialogue (avatar_dialogue_*.jpg, fond magenta #FF00FF, grille ~24,4 px) :
 #    - recalage sur la grille de l'image (1 pixel avatar = 1 pixel jeu) ;
@@ -159,6 +159,96 @@ def planche_classique(perso):
     return Image.fromarray(p, 'RGBA')
 
 
+# ---------- Pose JoJo-dachi (touches J O J O) ----------
+# Même pose que l'ancienne pose-jojo.png, refaite pour CHAQUE tenue depuis son image de face.
+L, H, PL = CASE_L, CASE_H, 32
+
+
+def etendue(f):
+    rows = []
+    for y in range(H):
+        xs = np.nonzero(f[y, :, 3])[0]
+        rows.append((xs.min(), xs.max()) if len(xs) else None)
+    return rows
+
+def analyse(f):
+    rows = etendue(f)
+    larg = [r[1]-r[0]+1 if r else 0 for r in rows]
+    top = next(y for y in range(H) if rows[y])
+    # cou : ligne la plus étroite entre top+8 et top+20
+    cou = min(range(top+8, top+20), key=lambda y: larg[y])
+    # bras : lignes sous le cou où la largeur >= max(larg sous cou) - 1
+    m = max(larg[cou:])
+    b0 = next(y for y in range(cou, H) if larg[y] >= m - 4)
+    b1 = max(y for y in range(cou, H) if larg[y] >= m - 3)
+    jambes = int(np.median(larg[-4:]))
+    A = max(4, (m - jambes) // 2 + 1)
+    return rows, top, cou, b0, b1, A
+
+def pose(f):
+    """Pose JoJo-dachi (4 images 32×32) fabriquée à partir de l'image de face de la tenue :
+    jambes écartées, main droite qui monte devant l'œil, bras gauche tendu sur le côté."""
+    rows, top, cou, b0, b1, A = analyse(f)
+    xl = min(rows[y][0] for y in range(b0, b1+1)); xr = max(rows[y][1] for y in range(b0, b1+1))
+    brasG = f[b0:b1+1, xl:xl+A].copy(); brasD = f[b0:b1+1, xr-A+1:xr+1].copy()
+    corps = f.copy()
+    corps[b0:b1+1, xl:xl+A] = 0; corps[b0:b1+1, xr-A+1:xr+1] = 0
+    # contour sur les nouveaux bords du torse
+    noir = np.array([10, 8, 12, 255], np.uint8)
+    for y in range(b0, b1+1):
+        for x in (xl+A, xr-A):
+            if corps[y, x, 3]: corps[y, x] = noir
+    hanche = b1 + 1
+    cx = (xl + xr) // 2
+    def jambes(img, d):
+        out = img.copy()
+        out[hanche:, :] = 0
+        g = img[hanche:, :cx+1]; dr = img[hanche:, cx+1:]
+        for y in range(g.shape[0]):
+            for x in range(g.shape[1]):
+                if g[y, x, 3] and 0 <= x - d: out[hanche+y, x-d] = g[y, x]
+            for x in range(dr.shape[1]):
+                if dr[y, x, 3] and cx+1+x+d < img.shape[1]: out[hanche+y, cx+1+x+d] = dr[y, x]
+        return out
+    def poser(base, couche, x, y):
+        h, w = couche.shape[:2]
+        for j in range(h):
+            for i in range(w):
+                if couche[j, i, 3] and 0 <= y+j < H and 0 <= x+i < base.shape[1]:
+                    base[y+j, x+i] = couche[j, i]
+    def case(img):
+        c = np.zeros((H, PL, 4), np.uint8); c[:, 4:4+L] = img; return c
+    images = [case(f)]
+    oeil = top + round(0.5 * (cou - top))
+    def leve(montee):
+        # bras retourné (main en haut), allongé jusqu'à l'épaule
+        b = brasD[::-1]
+        haut = b0 - montee
+        manque = (b0 + 1) - (haut + b.shape[0])
+        if manque > 0: b = np.concatenate([b] + [b[-2:-1]] * manque, axis=0)
+        return b, haut
+    hor = np.rot90(brasG, -1)  # main vers la gauche
+    while hor.shape[1] < 8:  # bras tendu assez long : on rallonge la manche côté épaule
+        hor = np.concatenate([hor, hor[:, -2:-1]], axis=1)
+    # 1 : jambes s'écartent un peu, main droite qui monte (à l'épaule)
+    i1 = case(jambes(corps, 1)); poser(i1, brasG, xl+4, b0)
+    b, h = leve((b1 - b0) // 2); poser(i1, b, xr-A+1+4, h); images.append(i1)
+    # 2 : main sur le visage, bras gauche qui part sur le côté
+    i2 = case(jambes(corps, 2)); b, h = leve(b0 - oeil); poser(i2, b, xr-A+1+4-1, h)
+    poser(i2, hor, xl+4-hor.shape[1]+A, b0+1); images.append(i2)
+    # 3 : pose finale : bras gauche tendu, main devant l'œil
+    i3 = case(jambes(corps, 2)); b, h = leve(b0 - oeil + 1); poser(i3, b, xr-A+1+4-2, h)
+    poser(i3, hor, xl+4-hor.shape[1]+A-2, b0); images.append(i3)
+    # miettes isolées (bouts de main restés près des hanches) : retirées
+    for im in images:
+        lab, n = ndimage.label(im[..., 3] > 0)
+        if n > 1:
+            t = ndimage.sum(im[..., 3] > 0, lab, range(1, n+1)); g = int(np.argmax(t)) + 1
+            for k in range(1, n+1):
+                if k != g and t[k-1] < 8: im[lab == k] = 0
+    return np.concatenate(images, axis=1)
+
+
 # ---------- Portraits ----------
 def grille(a, ax):
     d = (np.abs(np.diff(a, axis=ax)).sum(axis=2) > 60).sum(axis=1 - ax)
@@ -206,5 +296,7 @@ if __name__ == '__main__':
             planche(os.path.join(SOURCE, marche), pieds_blancs).save(f'{SORTIE}/avatar-tenue-{id}.png')
         else:
             planche_classique('public/assets/sprites/perso/perso.png').save(f'{SORTIE}/avatar-tenue-{id}.png')
+        face = np.array(Image.open(f'{SORTIE}/avatar-tenue-{id}.png'))[:CASE_H, :CASE_L]
+        Image.fromarray(pose(face)).save(f'{SORTIE}/pose-{id}.png')
         portrait(os.path.join(SOURCE, port)).save(f'{SORTIE}/portrait-{id}.png')
         print('ok', id)

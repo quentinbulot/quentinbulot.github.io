@@ -14,6 +14,6 @@
 
 ## Conséquences
 - Planches de quentin gardées à leur taille d'origine (~21×30 px, demande du 7 déc midi : « adapte juste leur taille ») : toutes les planches passent en cases 24×32 (72×128). Classique = nouvelle planche de quentin (avatar-tenu-original.jpg, 7 déc 13h) ; perso.png n'est plus utilisé par le site. Pieds et collision au même endroit (PIEDS dx 7 dy 27, CADRE dans chambre-plan.js).
-- Émote JoJo : l'ancienne pose (pose-jojo.png, ancien perso) n'est plus utilisée ; chaque tenue garde son image de face (aura + ゴゴゴ).
+- Émote JoJo : une pose par tenue (tenues/pose-<id>.png, 4 images 32×32), fabriquée par convertir-tenues.py depuis l'image de face (jambes écartées, main devant l'œil, bras tendu), sur le modèle de l'ancienne pose-jojo.png.
 - Anciennes tenues (JoJo, Streetwear, Techwear, palette-swap) supprimées ; une valeur retenue d'une ancienne tenue redevient Classique.
 - L'opening de JoJo et la musique Fleatopia sont sous droits : risque assumé par quentin (site public).
