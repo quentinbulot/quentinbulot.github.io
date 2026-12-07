@@ -1,6 +1,7 @@
 // L'OS du PC : un calque HTML plein page, encadré comme un écran.
 // Bureau (icônes) + fenêtres + barre des tâches.
 import './os.css';
+import './saisons.css'; // petites décos selon la saison (#os[data-theme=…])
 import { initFenetres, ouvrirFenetre, fermerToutes, reduireToutes, fermerDevant, styleIcone } from './fenetres.js';
 import { creerMessagerie } from './messagerie.js';
 import { creerProjets, montrerProjet } from './projets.js';
@@ -8,6 +9,7 @@ import { creerCompetences } from './competences.js';
 import { creerContact } from './contact.js';
 import { creerMoi } from './moi.js';
 import { jouer, musiqueChambre } from '../systems/sons.js';
+import { ambiance } from '../systems/ambiance.js';
 
 const calque = document.getElementById('ui');
 let ecran = null;      // l'élément #os, créé une seule fois
@@ -97,6 +99,16 @@ function creerEcran() {
   ecran.querySelector('[data-action="bureau"]').addEventListener('click', reduireToutes);
   ecran.querySelector('.os-fermer').addEventListener('click', fermerOS);
   calque.appendChild(ecran);
+
+  // Même saison et même heure que la chambre : le CSS s'appuie sur ces attributs
+  // (data-theme="noel" → décos de saison.css ; data-phase pour de futures ambiances d'OS)
+  marquerAmbiance(ambiance.etat());
+  ambiance.surChangement(marquerAmbiance);
+}
+
+function marquerAmbiance(etat) {
+  ecran.dataset.theme = etat.theme;
+  ecran.dataset.phase = etat.phase;
 }
 
 function majHeure() {
@@ -118,6 +130,7 @@ export function ouvrirOS(fermeture) {
   endormirDerriere();
   majHeure();
   horloge = setInterval(majHeure, 10000);
+  marquerAmbiance(ambiance.verifier()); // la saison a pu changer depuis (minuit le 30 novembre…)
   // requestAnimationFrame : laisse le navigateur afficher l'état de départ,
   // puis ajoute .ouvert pour que la transition CSS se joue
   requestAnimationFrame(() => ecran.classList.add('ouvert'));

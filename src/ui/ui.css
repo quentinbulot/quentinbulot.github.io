@@ -277,3 +277,44 @@ body:has(#os:not([hidden])) .manette { display: none; }
     bottom: 1px;
   }
 }
+
+/* ---------- Menu du lit (menu-lit.js) : réutilise les choix ▶ de l'accueil ---------- */
+.menu-lit {
+  --px: calc(var(--z, 4) * 1px);
+  position: fixed;          /* left/top/width/height = ceux du canvas */
+  display: grid;
+  place-items: center;
+  pointer-events: auto;
+  background: rgb(24 20 37 / 0.35);
+}
+.menu-lit-boite {
+  width: calc(120 * var(--px));
+  box-sizing: border-box;
+  padding: calc(3 * var(--px)) calc(5 * var(--px)) calc(4 * var(--px));
+  border: calc(5 * var(--px)) solid transparent;
+  border-image: url('/assets/ui/cadre-dialogue.png') 5 fill / calc(5 * var(--px)) stretch;
+  image-rendering: pixelated;
+  -webkit-font-smoothing: none;
+}
+.menu-lit h2 {
+  margin: 0 0 calc(3 * var(--px));
+  font-size: calc(7 * var(--px));
+  font-weight: normal;
+  line-height: 1;
+  color: #feae34;
+  text-shadow: var(--px) var(--px) 0 #181425;
+}
+.menu-lit-choix { gap: var(--px); }
+.menu-lit-choix button { font-size: calc(6 * var(--px)); padding-top: var(--px); padding-bottom: var(--px); }
+.menu-lit-choix button::before { top: calc(2 * var(--px)); }
+/* Le créneau en cours : un petit point, comme une case cochée */
+.menu-lit-choix button[aria-current="true"]::after {
+  content: '';
+  position: absolute;
+  right: calc(2 * var(--px));
+  top: calc(4 * var(--px));
+  width: calc(2 * var(--px));
+  height: calc(2 * var(--px));
+  background: #63c74d;
+}
+.menu-lit-aide { margin: calc(2 * var(--px)) 0 0; font-size: calc(5 * var(--px)); color: #8b9bb4; text-align: right; }

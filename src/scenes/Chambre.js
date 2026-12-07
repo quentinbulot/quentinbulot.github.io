@@ -4,6 +4,10 @@ import { ouvrirOS } from '../os/os.js';
 import { dire } from '../ui/dialogue.js';
 import { montrerAccueil } from '../ui/accueil.js';
 import { croix, estTactile } from '../ui/manette.js';
+import { choisirReveil } from '../ui/menu-lit.js';
+import { ambiance, IMAGES } from '../systems/ambiance.js';
+import { CRENEAUX } from '../systems/ambiance-regles.js';
+import DragonBallNightGlow from '../entities/DragonBallNightGlow.js';
 import dialogues from '../../content/dialogues.json'; // les répliques, hors du code
 
 // Numéros des tuiles dans tileset-chambre.png (128×16 : une rangée de cases 16×16)
@@ -49,7 +53,22 @@ const VITESSE = 60; // pixels par seconde
 // regard = direction dans laquelle il doit regarder
 const INTERACTIONS = [
   { nom: 'pc', zone: [14, 70, 64, 18], regard: 'haut', texte: 'Utiliser le PC' },
+  // Le lit (collision x 22→68, y 114→168) : par sa droite, ou par le haut
+  { nom: 'lit', zone: [68, 118, 12, 48], regard: 'gauche', texte: 'Se reposer' },
+  { nom: 'lit', zone: [22, 100, 46, 14], regard: 'bas', texte: 'Se reposer' },
 ];
+
+// ---------- Ambiances (heure + saison) ----------
+// Les images d'ambiance (src/assets/ambiances/, 224×176) remplacent le décor dessiné.
+// Pour que le perso passe toujours DERRIÈRE les meubles, chaque meuble à collision reçoit
+// un « découpage » de l'image d'ambiance à sa forme (même pixels que le fond, à sa profondeur).
+// Teinte du perso selon la phase : il prend la lumière de la pièce
+const TEINTES = { morning: 0xf4f0ff, day: 0xffffff, evening: 0xffe8dc, night: 0x9ca4d4 };
+const VERIF_HORLOGE = 30000; // ms entre deux coups d'œil à l'horloge
+const FONDU_HEURE = 350;     // ms, changement d'heure automatique (×2 : noir puis retour)
+const FONDU_SOMMEIL = 250;   // ms, le lit (×2 ≈ 500 ms au total)
+// Boule de cristal (meuble blanc en bas à droite) : centre et profondeur (meuble = 154)
+const BOULE = { x: 159, y: 152, profondeur: 154.5 };
 const DELAI_AIDE = 6000;
 
 // S'asseoir au bureau : chaise = image 20×28 en (34, 52), dossier de y 52 à 71.
@@ -101,6 +120,8 @@ export default class Chambre extends Phaser.Scene {
       frameWidth: 12,
       frameHeight: 14,
     });
+    // Toutes les ambiances d'un coup (~15 Ko chacune) : pas d'attente au changement d'heure
+    for (const [cle, url] of Object.entries(IMAGES)) this.load.image('ambiance:' + cle, url);
   }
 
   create() {
@@ -112,6 +133,7 @@ export default class Chambre extends Phaser.Scene {
     });
     const tuiles = carte.addTilesetImage('tuiles-chambre'); // relie l'image à la carte
     carte.createLayer(0, tuiles, 0, 0); // calque 0, placé en haut à gauche
+    this.meubles = []; // [{ nom, x, y, image }] des meubles à collision (pour les ambiances)
 
     // setOrigin(0, 0) : on place l'image par son coin haut-gauche (par défaut : son centre)
     this.add.image(0, 0, 'decor_sous').setOrigin(0, 0); // poutre, soleil, ombres
@@ -125,6 +147,7 @@ export default class Chambre extends Phaser.Scene {
         // passe devant si ses pieds sont plus bas, derrière sinon.
         // Sans pieds (tapis, porte…) : profondeur 0, toujours derrière lui.
         image.setDepth(y + pieds[1]);
+        this.meubles.push({ nom, x, y, image });
         const [dx, dy, l, h] = pieds;
         // Zone = rectangle invisible ; on lui donne un corps physique statique
         const zone = this.add.zone(x + dx, y + dy, l, h).setOrigin(0, 0);
@@ -143,7 +166,19 @@ export default class Chambre extends Phaser.Scene {
 
     this.creerPerso();
 
-    this.add.image(0, 0, 'decor_cadre').setOrigin(0, 0).setDepth(1000); // bordures + lucarne, par-dessus tout
+    this.decorCadre = this.add.image(0, 0, 'decor_cadre').setOrigin(0, 0).setDepth(1000); // bordures + lucarne, par-dessus tout
+
+    // Ambiance : fond (au-dessus du décor dessiné, sous les meubles à collision), lumière de la boule
+    this.fond = this.add.image(0, 0, '__DEFAULT').setOrigin(0, 0).setDepth(1).setVisible(false);
+    this.boule = new DragonBallNightGlow(this, BOULE);
+    this.appliquerAmbiance(ambiance.etat());
+    // Le lit gère sa propre transition ; l'horloge, elle, fait un fondu doux
+    const desabonner = ambiance.surChangement((etat, avant, raison) => {
+      if (raison !== 'lit') this.transitionAmbiance(etat);
+    });
+    // Coup d'œil à l'horloge (minuteur Phaser : arrêté tout seul avec la scène)
+    this.time.addEvent({ delay: VERIF_HORLOGE, loop: true, callback: () => ambiance.verifier() });
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, desabonner);
 
     // Indices HTML : « E / Espace » près du perso, et l'aide si on ne bouge pas
     this.indiceAction = creerIndice('indice-action');
@@ -298,6 +333,96 @@ export default class Chambre extends Phaser.Scene {
 
   interagir(nom) {
     if (nom === 'pc') this.parler('pc', () => this.sAsseoir());
+    if (nom === 'lit') this.seReposer();
+  }
+
+  // ---------- Ambiances ----------
+  // Montre l'ambiance tout de suite (sans transition)
+  appliquerAmbiance(etat) {
+    const image = etat.image;
+    if (image) {
+      const cle = 'ambiance:' + image.cle;
+      this.fond.setTexture(cle).setVisible(true);
+      for (const m of this.meubles) m.image.setTexture(this.decoupe(cle, m.nom, m.x, m.y));
+      this.decorCadre.setTexture(this.decoupe(cle, 'decor_cadre', 0, 0));
+    } else {
+      // Pas d'image pour ce créneau : la chambre dessinée d'origine
+      this.fond.setVisible(false);
+      for (const m of this.meubles) m.image.setTexture(m.nom);
+      this.decorCadre.setTexture('decor_cadre');
+    }
+    this.perso.setTint(TEINTES[etat.phase] ?? 0xffffff);
+    this.boule.regler(etat.isNight); // universel : toutes les nuits, tous les thèmes
+  }
+
+  // Découpe dans le fond la forme d'un sprite (ses pixels opaques), une seule fois par paire
+  decoupe(cleFond, nomSprite, x, y) {
+    const cle = `${cleFond}|${nomSprite}`;
+    if (this.textures.exists(cle)) return cle;
+    const forme = this.textures.get(nomSprite).getSourceImage();
+    const texture = this.textures.createCanvas(cle, forme.width, forme.height);
+    const ctx = texture.getContext();
+    ctx.drawImage(this.textures.get(cleFond).getSourceImage(), x, y, forme.width, forme.height, 0, 0, forme.width, forme.height);
+    ctx.globalCompositeOperation = 'destination-in'; // ne garde que là où le sprite est opaque
+    ctx.drawImage(forme, 0, 0);
+    texture.refresh();
+    return cle;
+  }
+
+  // Fondu au noir, changement au milieu, retour. d = durée d'un demi-fondu (ms)
+  fondu(d, couleur, auMilieu, ensuite) {
+    const cam = this.cameras.main;
+    if (SANS_ANIM || d === 0) {
+      auMilieu();
+      if (ensuite) ensuite();
+      return;
+    }
+    cam.fadeOut(d, couleur[0], couleur[1], couleur[2]);
+    cam.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
+      auMilieu();
+      cam.fadeIn(d, couleur[0], couleur[1], couleur[2]);
+      if (ensuite) cam.once(Phaser.Cameras.Scene2D.Events.FADE_IN_COMPLETE, ensuite);
+    });
+  }
+
+  // Changement d'heure (ou de saison) pendant la visite
+  transitionAmbiance(etat) {
+    this.fondu(FONDU_HEURE, [24, 20, 37], () => this.appliquerAmbiance(ambiance.etat() ?? etat));
+  }
+
+  // Le lit : « Se reposer jusqu'à… » puis petit fondu de sommeil
+  async seReposer() {
+    this.bloque = true;
+    this.perso.body.stop();
+    this.perso.anims.stop();
+    this.perso.setFrame(DIRECTIONS[this.direction] * 3);
+    cacherIndice(this.indiceAction);
+    cacherIndice(this.indiceAide);
+
+    const etat = ambiance.etat();
+    const maintenant = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+    const choix = [
+      ...CRENEAUX.map((c) => ({
+        id: c.id,
+        label: c.nom,
+        detail: `${String(c.heureLit).padStart(2, '0')} h 00`,
+        actuel: etat.forceParLit && etat.creneau === c.id,
+      })),
+      { id: 'reel', label: 'Heure réelle', detail: `Il est ${maintenant}`, actuel: !etat.forceParLit },
+    ];
+    const id = await choisirReveil(this, choix);
+    const reprendre = () => {
+      this.oublierTouches();
+      this.dernierMouvement = this.time.now;
+      this.bloque = false;
+    };
+    if (!id) return reprendre();
+
+    const heure = id === 'reel' ? null : CRENEAUX.find((c) => c.id === id).heureLit;
+    this.fondu(FONDU_SOMMEIL, [0, 0, 0], () => {
+      ambiance.reposerJusqua(heure); // l'OS est prévenu aussi (même source)
+      this.appliquerAmbiance(ambiance.etat());
+    }, reprendre);
   }
 
   // 1. marche jusque devant la chaise  2. petit saut dessus  3. la caméra plonge vers l'écran

@@ -40,6 +40,7 @@ const config = {
     autoCenter: Phaser.Scale.CENTER_BOTH,  // centré dans la fenêtre
   },
   pixelArt: true,          // pas de lissage : pixels nets
+  roundPixels: true,       // positions arrondies au pixel entier (halo, étincelles)
   physics: {
     default: 'arcade',     // physique simple : des boîtes qui se cognent
     arcade: { debug: false }, // true = affiche les boîtes de collision
