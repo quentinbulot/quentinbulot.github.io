@@ -35,4 +35,4 @@ Une case ≈ une conversation dans le projet. MVP avant avril = chambre + OS (de
 - [ ] Dressing : se changer (tenue kaki ↔ jaune, planches déjà prêtes)
 - [ ] RDC : mes 2 chiens, ma famille
 - [ ] Village : carte Tiled, caméra qui suit le joueur
-- [ ] Lumière selon l'heure réelle (matin, journée, fin d'après-midi, nuit dès 18 h ; fond de l'OS aussi) + décor selon la saison (Noël…)
+- [x] Lumière selon l'heure réelle (matin, journée, fin d'après-midi, nuit dès 18 h ; fond de l'OS aussi) + décor selon la saison (Noël…)
