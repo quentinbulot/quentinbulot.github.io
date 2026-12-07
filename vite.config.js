@@ -76,10 +76,41 @@ function contenuSEO() {
   };
 }
 
+// Sécurité : CSP (Content Security Policy) = la liste de ce que le navigateur a le droit de charger.
+// Si du code était injecté malgré l'échappement, il ne s'exécuterait pas (scripts autorisés : les miens seulement).
+// Ajoutée AU BUILD seulement : en dev, Vite injecte ses propres scripts et la CSP le bloquerait.
+// Limite de la balise <meta> : frame-ancestors (anti-iframe) n'y marche pas, GitHub Pages ne permet pas les en-têtes.
+function csp() {
+  let api = '';
+  return {
+    name: 'csp',
+    apply: 'build',
+    configResolved(config) {
+      api = config.env.VITE_API_URL || ''; // ex. https://quentin-api.onrender.com
+    },
+    transformIndexHtml(html) {
+      const regles = [
+        "default-src 'self'",                       // par défaut : rien d'autre que mon site
+        "script-src 'self'",                        // aucun script inline ni venu d'ailleurs
+        "style-src 'self' 'unsafe-inline'",         // styles inline (style="…") utilisés par l'OS
+        `img-src 'self' data: blob: ${api}`,        // captures rangées dans la base (API)
+        `connect-src 'self' ${api}`,                // fetch : uniquement mon API
+        "media-src 'self' blob: data:",             // sons
+        "font-src 'self' data:",
+        "object-src 'none'",                        // pas de Flash/plugins
+        "base-uri 'self'",                          // empêche de détourner les chemins relatifs
+        "form-action 'self'",
+      ].map((r) => r.trim());
+      const balise = `<meta http-equiv="Content-Security-Policy" content="${regles.join('; ')}" />`;
+      return html.replace('<meta charset="UTF-8" />', `<meta charset="UTF-8" />\n  ${balise}`); // juste après charset : avant tout script ou style
+    },
+  };
+}
+
 export default defineConfig({
   // Chemins relatifs : le build marchera aussi dans un sous-dossier (GitHub Pages)
   base: './',
-  plugins: [contenuSEO()],
+  plugins: [contenuSEO(), csp()],
   server: { open: true }, // ouvre le navigateur au lancement de npm run dev
   build: {
     // 2 pages : le jeu (index.html) et l'espace admin (admin.html, sans lien depuis le jeu)
