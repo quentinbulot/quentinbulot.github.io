@@ -80,8 +80,10 @@ function fermer() {
 }
 
 // dire(scene, ['phrase 1', 'phrase 2'], () => { ...après le dialogue... })
-export function dire(scene, texte, fin) {
+// options.portrait = false : bulle de description façon Pokémon (objets de la chambre), sans mon portrait
+export function dire(scene, texte, fin, options = {}) {
   if (!boite) creer();
+  boite.classList.toggle('sans-portrait', options.portrait === false);
   sceneCourante = scene;
   lignes = texte;
   i = 0;

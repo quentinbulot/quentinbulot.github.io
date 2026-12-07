@@ -7,6 +7,8 @@
 - 6-7 déc — 3 dépôts publics GitHub ; historique du portfolio repris à zéro (ancien CV) ; sécurité : échappement + CSP, URL et images vérifiées, admin limité (IP + global), JWT HS256, helmet, npm audit 0.
 - 6 déc 23h50 — Ciné et SportVision sur InfinityFree, bouton « Voir le site ».
 - 7 déc 0h20 — Pages via GitHub Actions ; API Render gratuite (veille 15 min) ; secrets régénérés ; VITE_API_URL en variable GitHub. Musique de chambre (Fleatopia, droits non réglés : risque assumé). SEO : texte HTML généré depuis content/, Open Graph, JSON-LD, sitemap. Pas de domaine payant pour l'instant.
-- 7 déc 2h — Bonus ambiances : 4 créneaux horaires (images Gemini réduites en 224×176) + thème Noël auto (1-31 déc), lit pour changer l'heure, halo de nuit sur la boule de cristal, décos de Noël dans l'OS, 9 tests (npm test).
+- 7 déc 2h — Bonus ambiances : 4 créneaux + Noël auto, lit, halo de la boule, décos de Noël dans l'OS.
+- 7 déc 3h — Chambre vivante (011) : profondeur au bas des meubles, télé JoJo + lumière de nuit, dressing 6 tenues (palette-swap + ma tenue jaune), 9 bulles, émote J O J O ; 21 tests. Opening JoJo sous droits : risque assumé.
+- 7 déc 4h — Dressing refait : 5 tenues avec leurs propres planches et portraits (convertir-tenues.py), palette-swap supprimé ; nouveaux textes baskets + étagère ; son de la télé à 0,2 ; 22 tests.
 ## Prochaine étape
-- Search Console + lien du site sur LinkedIn/GitHub ; Bonus suivants : interactions avec les meubles, image Noël 11h-16h (facultatif).
+- Search Console + lien du site sur LinkedIn/GitHub ; Bonus suivants : RDC (chiens, famille), image Noël 11h-16h (facultatif).

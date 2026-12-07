@@ -45,7 +45,9 @@ const ICONES_BUREAU = [
 const APPLIS = {
   messagerie: { titre: 'Messagerie', largeur: 252, hauteur: 164, contenu: creerMessagerie },
   projets: { titre: 'Projets', largeur: 252, hauteur: 168, contenu: creerProjets },
-  moi: { titre: 'Moi', largeur: 260, hauteur: 176, contenu: creerMoi },
+  // Moi : assez grande pour tout voir sans défiler (perso qui tourne compris) dès 1366×768.
+  // Fenêtre du navigateur plus petite : max-height + défilement (os.css, .fenetre-corps).
+  moi: { titre: 'Moi', largeur: 430, hauteur: 198, contenu: creerMoi },
   competences: { titre: 'Compétences', largeur: 260, hauteur: 176, contenu: creerCompetences },
   contact: { titre: 'Contact', largeur: 200, hauteur: 150, contenu: creerContact },
 };
@@ -111,10 +113,37 @@ function marquerAmbiance(etat) {
   ecran.dataset.phase = etat.phase;
 }
 
+// L'heure en chiffres pixel 5×7 dessinés (pas une police) : nets à tout zoom, tous de la même
+// largeur (rien ne bouge quand les minutes défilent), zéro barré, 1 et 7 bien distincts.
+// 1 = pixel allumé. Le texte réel reste lu par les lecteurs d'écran (aria-label).
+const CHIFFRES = {
+  0: ['01110', '10001', '10011', '10101', '11001', '10001', '01110'],
+  1: ['00100', '01100', '00100', '00100', '00100', '00100', '01110'],
+  2: ['01110', '10001', '00001', '00010', '00100', '01000', '11111'],
+  3: ['11111', '00010', '00100', '00010', '00001', '10001', '01110'],
+  4: ['00010', '00110', '01010', '10010', '11111', '00010', '00010'],
+  5: ['11111', '10000', '11110', '00001', '00001', '10001', '01110'],
+  6: ['00110', '01000', '10000', '11110', '10001', '10001', '01110'],
+  7: ['11111', '00001', '00010', '00100', '01000', '01000', '01000'],
+  8: ['01110', '10001', '10001', '01110', '10001', '10001', '01110'],
+  9: ['01110', '10001', '10001', '01111', '00001', '00010', '01100'],
+  ':': ['0', '0', '1', '0', '1', '0', '0'],
+};
+function chiffrePixel(c) {
+  const lignes = CHIFFRES[c];
+  if (!lignes) return '';
+  let d = '';
+  lignes.forEach((ligne, y) => [...ligne].forEach((bit, x) => { if (bit === '1') d += `M${x} ${y}h1v1h-1z`; }));
+  const l = lignes[0].length;
+  return `<svg class="${c === ':' ? 'deux-points' : 'chiffre'}" viewBox="0 0 ${l} 7" shape-rendering="crispEdges" aria-hidden="true"><path d="${d}"/></svg>`;
+}
+
 function majHeure() {
   const t = ecran.querySelector('.os-heure');
   const d = new Date();
-  t.textContent = d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  const texte = d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  if (t.getAttribute('aria-label') !== texte) t.innerHTML = [...texte].map(chiffrePixel).join('');
+  t.setAttribute('aria-label', texte);
   t.dateTime = d.toISOString();
 }
 

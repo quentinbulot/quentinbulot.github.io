@@ -32,7 +32,9 @@ Une case ≈ une conversation dans le projet. MVP avant avril = chambre + OS (de
 - [x] Mise en ligne : GitHub Pages (Actions) + API Render, secrets régénérés ; SEO (texte HTML depuis content/, meta + Open Graph + JSON-LD, sitemap/robots) : fait le 7 déc. Search Console à faire par quentin. Domaine payant : non pour l'instant (github.io)
 
 ## Bonus (après le MVP)
-- [ ] Dressing : se changer (tenue kaki ↔ jaune, planches déjà prêtes)
+- [x] Corrections chambre (profondeur des meubles, collisions de la colonne de droite), accueil, fenêtre Moi sans défilement, fenêtre Photo, horloge pixel, musique -30 % : fait le 7 déc
+- [x] Dressing : 5 tenues (Classique, Veste à carreaux, Chemise jaune, Diable, Pull de Noël), chacune avec sa planche et son portrait, synchronisées chambre + émote + Moi + messagerie + dialogues (011) : fait le 7 déc
+- [x] Interactions des meubles : télé (opening JoJo + lumière de nuit), bulles de 9 objets (content/objets.json), émote JoJo-dachi (J O J O) : fait le 7 déc
 - [ ] RDC : mes 2 chiens, ma famille
 - [ ] Village : carte Tiled, caméra qui suit le joueur
 - [x] Lumière selon l'heure réelle (matin, journée, fin d'après-midi, nuit dès 18 h ; fond de l'OS aussi) + décor selon la saison (Noël…)

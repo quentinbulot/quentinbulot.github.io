@@ -1,0 +1,39 @@
+{
+  "_lisez-moi": "Textes des objets de la chambre (bulle en bas de l'écran, façon Pokémon). Une ligne = une bulle. Modifier le texte suffit ; les zones sont dans src/scenes/Chambre.js (INTERACTIONS).",
+  "dragon_ball": [
+    "La Dragon Ball à 4 étoiles. Plus que six à trouver, et je demande un stage à Shenron.",
+    "En attendant, j'envoie des candidatures, comme tout le monde."
+  ],
+  "hollow_knight": [
+    "Une figurine du Chevalier de Hollow Knight. Petit, silencieux, et il ne lâche jamais rien.",
+    "Un peu comme moi devant un bug à deux heures du matin."
+  ],
+  "drapeau": [
+    "Le drapeau britannique. Ici, il sert aussi de rappel : en dev, la doc est presque toujours en anglais.",
+    "Et je la lis sans traducteur. Ou presque."
+  ],
+  "etagere": [
+    "Mon étagère : J'ai une quantité de souvenirs immense que je regroupe sur ce meuble.",
+    "J'aime bien les regarder de temps en temps, surtout avec la personne habillée en noir."
+  ],
+  "chaussures": [
+    "Ma collection de baskets : Les chaussures bleues là, j'y tiens beaucoup.",
+    "C'est celles qu'on m'a offertes pour mes 20 ans."
+  ],
+  "chevet": [
+    "Ma table de chevet. Le réveil est réglé pour les cours de 8 h…",
+    "…et le bouton « répéter » connaît bien mon doigt."
+  ],
+  "tour": [
+    "La tour du PC. Elle ronronne doucement : c'est elle qui fait tourner mes projets en local.",
+    "Les serveurs, les bases de données, les API… tout commence ici."
+  ],
+  "lucarne": [
+    "La lucarne. D'ici, on voit le ciel normand : gris, puis bleu, puis gris.",
+    "Parfois les trois dans la même heure."
+  ],
+  "porte": [
+    "La porte vers le reste de la maison. Mes deux bergers blancs suisses doivent attendre derrière.",
+    "Le rez-de-chaussée ? Ce sera pour une prochaine mise à jour !"
+  ]
+}

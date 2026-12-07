@@ -51,10 +51,11 @@ export function creerMoi() {
         <div><small>Je cherche</small><b>Un stage de dev à Caen, dès avril</b></div>
       </div>
       <p class="histoire">${sur(moi.texte)}</p>
-      <h4>Parcours</h4>
-      <ul class="quetes">${principales}</ul>
-      <h4>Expériences</h4>
-      <ul class="quetes">${annexes}</ul>
+      <!-- 2 colonnes côte à côte : toute la fiche tient sans défiler (1 colonne sur téléphone) -->
+      <div class="moi-listes">
+        <div><h4>Parcours</h4><ul class="quetes">${principales}</ul></div>
+        <div><h4>Expériences</h4><ul class="quetes">${annexes}</ul></div>
+      </div>
       <a class="bouton-pixel jaune telecharger" href="${BASE}${moi.cv_pdf}" download>Télécharger mon CV</a>
     </section>`;
   return racine;

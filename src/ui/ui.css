@@ -83,22 +83,23 @@
   border-image: url('/assets/ui/cadre-dialogue.png') 5 fill / calc(5 * var(--px)) stretch;
   image-rendering: pixelated;
 }
-/* Avatar fourni par quentin (67×72, recalé sur sa grille : 1 pixel avatar = 1 pixel jeu),
-   ancré en bas à gauche contre la bordure du bas ; la tête dépasse au-dessus de la boîte. */
+/* Portrait de la tenue (72×72, recalé sur la grille de l'image de quentin : 1 pixel avatar = 1 pixel jeu),
+   ancré en bas à gauche contre la bordure du bas ; la tête dépasse au-dessus de la boîte.
+   Fichiers : tenues-regles.js (portrait-<tenue>.png), choisi par tenues.js (--portrait-perso). */
 .dialogue-portrait {
   position: absolute;
   left: calc(6 * var(--px));
   bottom: calc(7 * var(--px));
-  width: calc(67 * var(--px));
+  width: calc(72 * var(--px));
   height: calc(72 * var(--px));
-  background: url('/assets/sprites/perso/portrait.png') 0 0 / 100% 100% no-repeat;
+  background: url('/assets/sprites/perso/tenues/portrait-classique.png') 0 0 / 100% 100% no-repeat;
   image-rendering: pixelated;
 }
 
 .dialogue-texte {
   position: absolute;
   margin: 0;
-  left: calc(78 * var(--px));
+  left: calc(82 * var(--px));
   right: calc(12 * var(--px));
   bottom: calc(10 * var(--px));
   height: calc(28 * var(--px));
@@ -318,3 +319,20 @@ body:has(#os:not([hidden])) .manette { display: none; }
   background: #63c74d;
 }
 .menu-lit-aide { margin: calc(2 * var(--px)) 0 0; font-size: calc(5 * var(--px)); color: #8b9bb4; text-align: right; }
+
+/* ---------- Dressing (menu-dressing.js) : même boîte que le menu du lit + aperçu de la tenue ---------- */
+.menu-dressing .menu-lit-boite { width: calc(150 * var(--px)); }
+.dressing-corps { display: grid; grid-template-columns: 1fr calc(32 * var(--px)); gap: calc(4 * var(--px)); align-items: center; }
+.dressing-apercu {
+  width: calc(32 * var(--px));   /* 16×24 affiché ×2 : nearest-neighbor, aucun flou */
+  height: calc(48 * var(--px));
+  image-rendering: pixelated;
+  background: radial-gradient(closest-side, #0099db55, transparent) 50% 100% / 100% calc(10 * var(--px)) no-repeat;
+}
+
+/* ---------- Bulles des objets (dialogue.js, option sans portrait) : façon Pokémon ---------- */
+.dialogue.sans-portrait .dialogue-portrait { display: none; }
+.dialogue.sans-portrait .dialogue-texte { left: calc(12 * var(--px)); }
+
+/* La tenue choisie au dressing s'applique aussi au portrait des dialogues (tenues.js) */
+html[data-tenue] .dialogue-portrait { background-image: var(--portrait-perso); }

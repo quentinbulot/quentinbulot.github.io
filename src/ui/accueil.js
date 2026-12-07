@@ -1,5 +1,5 @@
 // Calque d'accueil, posé sur la chambre (pas d'écran titre séparé : decisions/003).
-// 2 choix : visiter la chambre, ou aller droit au PC (le recruteur pressé).
+// 2 choix : visiter la chambre, ou accéder directement au PC et aux projets (le recruteur pressé).
 // Pas de « version classique » à part : l'OS est en HTML, c'est lui qu'on rend accessible.
 // Navigation comme un menu de jeu : ↑ ↓ (ou Z S) pour choisir, Entrée / Espace / E pour valider.
 
@@ -18,7 +18,7 @@ export function montrerAccueil(scene, { commencer, ouvrirPC }) {
         <li><button type="button" data-choix="commencer">Commencer l'expérience
           <small>Suis l'histoire jusqu'à mes projets</small></button></li>
         <li><button type="button" data-choix="pc">Ouvrir le PC
-          <small>Droit à mes projets</small></button></li>
+          <small>Accéder directement à mes projets</small></button></li>
       </ul>
     </div>`;
   calque.appendChild(el);

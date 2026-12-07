@@ -4,6 +4,7 @@
 // Projets lus d'abord dans content/ (affichage immédiat), puis remplacés par ceux de l'API
 // si elle répond (voir plus bas). Si elle dort, le visiteur garde content/ sans rien remarquer.
 import { API, attendreApi } from '../systems/api.js';
+import { ouvrirFenetre } from './fenetres.js';
 
 // import.meta.glob (Vite) : importe tous les JSON du dossier au moment du build
 const fichiers = import.meta.glob('../../content/projets/*.json', { eager: true, import: 'default' });
@@ -70,9 +71,9 @@ function afficherFiche(racine, p) {
   racine.innerHTML = `
     <p class="chemin"><button type="button" class="bouton-pixel retour">&lt; Projets</button> ${sur(p.titre)}</p>
     <article class="fiche">
-      ${capture ? `<a class="capture" href="${lien(capture)}" target="_blank" rel="noopener">
-        <img src="${lien(capture)}" alt="Capture du projet ${sur(p.titre)}"><span class="lu"> (agrandir, nouvel onglet)</span>
-      </a>` : '<span></span>'}
+      ${capture ? `<button type="button" class="capture" title="Agrandir">
+        <img src="${lien(capture)}" alt="Capture du projet ${sur(p.titre)}"><span class="lu"> (agrandir dans une fenêtre Photo)</span>
+      </button>` : '<span></span>'}
       <div class="fiche-texte">
         <h3>${sur(p.titre)}</h3>
         <p class="accroche">${sur(p.accroche)}</p>
@@ -88,8 +89,49 @@ function afficherFiche(racine, p) {
       </div>
     </article>`;
   racine.querySelector('.retour').addEventListener('click', () => afficherListe(racine));
+  racine.querySelector('.capture')?.addEventListener('click', () => ouvrirPhoto(p));
   racine.querySelector('.retour').focus();
   racine.scrollTop = 0;
+}
+
+// ---------- Fenêtre « Photo » : la capture d'un projet, en grand, DANS l'OS ----------
+// Même gestionnaire que les autres fenêtres (déplacer, mettre devant, réduire, fermer).
+// Une seule image par projet : pas de carrousel. L'image est centrée, jamais déformée (contain).
+const PHOTO_MAX = { largeur: 320, hauteur: 200 }; // en pixels d'OS (× --px), barre de titre comprise
+const TITRE_PHOTO = 13 + 2; // hauteur de la barre de titre + bordures (os.css)
+
+function ouvrirPhoto(p) {
+  const url = adresse(p.visuel);
+  const ouvrir = (largeurImage, hauteurImage) => {
+    // Taille de la fenêtre au format de l'image (si on la connaît), dans la limite PHOTO_MAX
+    let l = PHOTO_MAX.largeur;
+    let h = PHOTO_MAX.hauteur;
+    if (largeurImage && hauteurImage) {
+      const echelle = Math.min(PHOTO_MAX.largeur / largeurImage, (PHOTO_MAX.hauteur - TITRE_PHOTO) / hauteurImage);
+      l = Math.max(120, Math.round(largeurImage * echelle));
+      h = Math.max(80, Math.round(hauteurImage * echelle) + TITRE_PHOTO);
+    }
+    ouvrirFenetre('photo-' + p.id, {
+      titre: `Photo — ${sur(p.titre)}`,
+      icone: 'projets',
+      largeur: l,
+      hauteur: h,
+      contenu: () => {
+        const cadre = document.createElement('figure');
+        cadre.className = 'photo';
+        const img = document.createElement('img');
+        img.src = url; // propriété DOM : pas d'HTML à échapper
+        img.alt = `Capture du projet ${p.titre}`;
+        cadre.appendChild(img);
+        return cadre;
+      },
+    });
+  };
+  // On lit la taille de l'image d'abord (elle est déjà en cache : on vient de l'afficher dans la fiche)
+  const essai = new Image();
+  essai.onload = () => ouvrir(essai.naturalWidth, essai.naturalHeight);
+  essai.onerror = () => ouvrir();
+  essai.src = url;
 }
 
 // Ouvre directement la fiche d'un projet (appelé depuis Compétences)

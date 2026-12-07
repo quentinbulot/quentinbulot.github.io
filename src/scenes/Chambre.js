@@ -8,7 +8,14 @@ import { choisirReveil } from '../ui/menu-lit.js';
 import { ambiance, IMAGES } from '../systems/ambiance.js';
 import { CRENEAUX } from '../systems/ambiance-regles.js';
 import DragonBallNightGlow from '../entities/DragonBallNightGlow.js';
+import Television from '../entities/Television.js';
+import EmoteJojo from '../entities/EmoteJojo.js';
+import { choisirTenueMenu } from '../ui/menu-dressing.js';
+import { TENUES, choisirTenue, tenueActuelle, surChangementTenue } from '../systems/tenues.js';
+import { PLANCHE_POSE_JOJO, POSE_JOJO } from '../systems/medias.js';
+import { MEUBLES, INTERACTIONS, ECRAN_TELE, LIMITES, PIEDS, profondeurMeuble } from './chambre-plan.js';
 import dialogues from '../../content/dialogues.json'; // les répliques, hors du code
+import objets from '../../content/objets.json';       // les bulles des objets (façon Pokémon)
 
 // Numéros des tuiles dans tileset-chambre.png (128×16 : une rangée de cases 16×16)
 const TUILE = {
@@ -19,44 +26,12 @@ const TUILE = {
   MUR_BAS: 4,    // liseré blanc + turquoise
 };
 
-// Meubles : [nom du fichier, x, y, pieds] en pixels (coin haut-gauche), comme l'aperçu v4.
-// pieds = [dx, dy, largeur, hauteur] : boîte de collision au SOL, relative au meuble.
-// Vue 3/4 → on ne bloque que le bas du meuble (sa trace au sol), pas le haut dessiné.
-// Pas de pieds = on peut marcher dessus (tapis, paillasson) ou c'est dans le mur.
-// L'ordre compte : chaque image est dessinée par-dessus les précédentes.
-const MEUBLES = [
-  ['cadre_uk', 138, 6],
-  ['commode_tv', 100, 18, [0, 30, 64, 22]],
-  ['porte', 182, 4],
-  ['paillasson', 184, 48],
-  ['bureau', 14, 22, [0, 24, 64, 24]],
-  ['tour', 82, 44, [0, 12, 12, 10]],
-  ['tapis', 60, 124],
-  ['radiateur', 8, 136, [0, 0, 8, 28]],
-  ['lit', 22, 112, [0, 2, 46, 54]],
-  ['chevet', 70, 152, [0, 4, 14, 12]],
-  ['etagere_basse', 150, 148, [0, 6, 28, 14]],
-  ['etagere', 200, 58, [0, 6, 16, 36]],
-  ['meuble_chaussures', 200, 100, [0, 4, 16, 20]],
-  ['dressing', 192, 124, [0, 4, 24, 40]],
-  ['chaise', 34, 52, [3, 20, 14, 7]],
-];
 const DOSSIER = 'assets/sprites/chambre/';
 
 // Perso : planche 48×96 = 4 lignes (directions) × 3 colonnes (immobile, pas A, pas B)
 // Numéro d'image = ligne × 3 + colonne
 const DIRECTIONS = { bas: 0, haut: 1, gauche: 2, droite: 3 };
 const VITESSE = 60; // pixels par seconde
-
-// Objets avec lesquels on peut interagir.
-// zone = où doivent se trouver les PIEDS du perso [x, y, largeur, hauteur]
-// regard = direction dans laquelle il doit regarder
-const INTERACTIONS = [
-  { nom: 'pc', zone: [14, 70, 64, 18], regard: 'haut', texte: 'Utiliser le PC' },
-  // Le lit (collision x 22→68, y 114→168) : par sa droite, ou par le haut
-  { nom: 'lit', zone: [68, 118, 12, 48], regard: 'gauche', texte: 'Se reposer' },
-  { nom: 'lit', zone: [22, 100, 46, 14], regard: 'bas', texte: 'Se reposer' },
-];
 
 // ---------- Ambiances (heure + saison) ----------
 // Les images d'ambiance (src/assets/ambiances/, 224×176) remplacent le décor dessiné.
@@ -67,8 +42,8 @@ const TEINTES = { morning: 0xf4f0ff, day: 0xffffff, evening: 0xffe8dc, night: 0x
 const VERIF_HORLOGE = 30000; // ms entre deux coups d'œil à l'horloge
 const FONDU_HEURE = 350;     // ms, changement d'heure automatique (×2 : noir puis retour)
 const FONDU_SOMMEIL = 250;   // ms, le lit (×2 ≈ 500 ms au total)
-// Boule de cristal (meuble blanc en bas à droite) : centre et profondeur (meuble = 154)
-const BOULE = { x: 159, y: 152, profondeur: 154.5 };
+// Boule de cristal (meuble blanc en bas à droite) : centre et profondeur (meuble = 167.5)
+const BOULE = { x: 159, y: 152, profondeur: 168 };
 const DELAI_AIDE = 6000;
 
 // S'asseoir au bureau : chaise = image 20×28 en (34, 52), dossier de y 52 à 71.
@@ -111,10 +86,9 @@ export default class Chambre extends Phaser.Scene {
     for (const [nom] of MEUBLES) {
       this.load.image(nom, DOSSIER + nom + '.png'); // la clé = le nom du fichier
     }
-    this.load.spritesheet('perso', 'assets/sprites/perso/perso.png', {
-      frameWidth: 16,
-      frameHeight: 24,
-    });
+    // Une planche de marche par tenue du dressing (tenues-regles.js) : copiée dans « perso-tenue »
+    for (const t of TENUES) this.load.image('tenue:' + t.id, t.planche);
+    this.load.image('pose-jojo', PLANCHE_POSE_JOJO);
     // La bulle « ! » contient 2 images de 12×14 côte à côte → spritesheet
     this.load.spritesheet('bulle', DOSSIER + 'bulle_exclamation.png', {
       frameWidth: 12,
@@ -143,10 +117,10 @@ export default class Chambre extends Phaser.Scene {
     for (const [nom, x, y, pieds] of MEUBLES) {
       const image = this.add.image(x, y, nom).setOrigin(0, 0);
       if (pieds) {
-        // Profondeur = haut de la trace au sol. Le perso (profondeur = ses pieds)
+        // Profondeur = bas de la trace au sol. Le perso (profondeur = ses pieds)
         // passe devant si ses pieds sont plus bas, derrière sinon.
         // Sans pieds (tapis, porte…) : profondeur 0, toujours derrière lui.
-        image.setDepth(y + pieds[1]);
+        image.setDepth(profondeurMeuble(y, pieds));
         this.meubles.push({ nom, x, y, image });
         const [dx, dy, l, h] = pieds;
         // Zone = rectangle invisible ; on lui donne un corps physique statique
@@ -164,6 +138,7 @@ export default class Chambre extends Phaser.Scene {
     });
     this.add.sprite(36, 6, 'bulle').setOrigin(0, 0).play('bulle-rebond').setDepth(999);
 
+    this.creerTexturesTenue();
     this.creerPerso();
 
     this.decorCadre = this.add.image(0, 0, 'decor_cadre').setOrigin(0, 0).setDepth(1000); // bordures + lucarne, par-dessus tout
@@ -171,6 +146,9 @@ export default class Chambre extends Phaser.Scene {
     // Ambiance : fond (au-dessus du décor dessiné, sous les meubles à collision), lumière de la boule
     this.fond = this.add.image(0, 0, '__DEFAULT').setOrigin(0, 0).setDepth(1).setVisible(false);
     this.boule = new DragonBallNightGlow(this, BOULE);
+    // La télé : juste au-dessus de la commode (le perso ne peut jamais passer devant l'écran)
+    const [, , yCommode, piedsCommode] = MEUBLES.find(([nom]) => nom === 'commode_tv');
+    this.tele = new Television(this, { ecran: ECRAN_TELE, profondeur: profondeurMeuble(yCommode, piedsCommode) + 0.1 });
     this.appliquerAmbiance(ambiance.etat());
     // Le lit gère sa propre transition ; l'horloge, elle, fait un fondu doux
     const desabonner = ambiance.surChangement((etat, avant, raison) => {
@@ -186,6 +164,9 @@ export default class Chambre extends Phaser.Scene {
     this.indiceAide.setAttribute('role', 'status'); // lu par les lecteurs d'écran
     this.dernierMouvement = this.time.now; // horloge de Phaser, en ms
     this.bloque = true; // true pendant l'accueil, un dialogue ou quand l'OS est ouvert
+
+    // Émote JoJo-dachi (J O J O) : seulement quand on peut bouger le perso (pas d'OS, de dialogue, de menu)
+    this.emote = new EmoteJojo(this, this.perso, () => !this.bloque && this.perso.body.enable);
 
     // Bouton A de la manette tactile = E / Espace. Ignoré quand le perso est bloqué
     // (sinon l'appui qui ferme un dialogue relancerait aussitôt l'interaction)
@@ -223,25 +204,66 @@ export default class Chambre extends Phaser.Scene {
     this.appuiA = false;
   }
 
+  // ---------- Tenues (dressing) ----------
+  // Deux textures « vivantes » : perso-tenue (marche, 16×24) et pose-tenue (JoJo-dachi, 32×24).
+  // Ce sont des canvas ; changer de tenue = y recopier la planche de la tenue, et toutes les
+  // animations (qui pointent vers ces textures) suivent aussitôt, sans rien recréer.
+  creerTexturesTenue() {
+    const image = (cle) => this.textures.get(cle).getSourceImage();
+    this.planchesMarche = Object.fromEntries(TENUES.map((t) => [t.id, image('tenue:' + t.id)]));
+    const planche = (largeur, hauteur, cle, frameWidth, frameHeight, dessiner) => {
+      const canvas = document.createElement('canvas');
+      canvas.width = largeur;
+      canvas.height = hauteur;
+      dessiner(canvas, tenueActuelle());
+      this.textures.addSpriteSheet(cle, canvas, { frameWidth, frameHeight });
+      return { canvas, cle, dessiner };
+    };
+    const vider = (c) => {
+      const ctx = c.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+      ctx.clearRect(0, 0, c.width, c.height);
+      return ctx;
+    };
+    const { largeur: PL, hauteur: PH, images: PN } = POSE_JOJO;
+    this.planchesTenue = [
+      planche(48, 96, 'perso-tenue', 16, 24, (c, id) => vider(c).drawImage(this.planchesMarche[id], 0, 0)),
+      // La pose JoJo-dachi n'est dessinée qu'en tenue Classique. Les autres tenues gardent leur
+      // image de face (avec l'aura et les ゴゴゴ) : jamais de perso dans la mauvaise tenue.
+      planche(PL * PN, PH, 'pose-tenue', PL, PH, (c, id) => {
+        const ctx = vider(c);
+        if (id === 'classique') ctx.drawImage(image('pose-jojo'), 0, 0);
+        else for (let i = 0; i < PN; i++) ctx.drawImage(this.planchesMarche[id], 0, 0, 16, 24, i * PL + (PL - 16) / 2, PH - 24, 16, 24);
+      }),
+    ];
+    const desabonner = surChangementTenue((id) => {
+      for (const { canvas, cle, dessiner } of this.planchesTenue) {
+        dessiner(canvas, id);
+        this.textures.get(cle).source[0].update(); // renvoie les nouveaux pixels à la carte graphique
+      }
+    });
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, desabonner);
+  }
+
   creerPerso() {
     // Une animation de marche par direction : pas A, immobile, pas B, immobile…
     for (const [nom, ligne] of Object.entries(DIRECTIONS)) {
       const i = ligne * 3;
       this.anims.create({
         key: 'marche-' + nom,
-        frames: this.anims.generateFrameNumbers('perso', { frames: [i + 1, i, i + 2, i] }),
+        frames: this.anims.generateFrameNumbers('perso-tenue', { frames: [i + 1, i, i + 2, i] }),
         frameRate: 8,
         repeat: -1,
       });
     }
 
     // Sprite avec physique. Origine (0.5, 1) = le point de référence est sous ses pieds
-    this.perso = this.physics.add.sprite(86, 116, 'perso', 0).setOrigin(0.5, 1);
-    // Boîte de collision = seulement les pieds (10×5 px), pas la tête
-    this.perso.body.setSize(10, 5).setOffset(3, 19);
+    this.perso = this.physics.add.sprite(86, 116, 'perso-tenue', 0).setOrigin(0.5, 1);
+    // Boîte de collision = seulement les pieds (10×5 px), pas la tête (chambre-plan.js)
+    this.perso.body.setSize(PIEDS.largeur, PIEDS.hauteur).setOffset(PIEDS.dx, PIEDS.dy);
 
     // Zone où les pieds peuvent aller : le parquet (sous les 3 rangées de mur)
-    this.physics.world.setBounds(8, 44, 208, 124);
+    this.physics.world.setBounds(...LIMITES);
     this.perso.setCollideWorldBounds(true);
 
     // Le perso est arrêté par les meubles
@@ -256,6 +278,12 @@ export default class Chambre extends Phaser.Scene {
   update(temps) {
     const t = this.touches;
     if (this.bloque) return; // pendant un dialogue, le perso ne bouge pas
+    if (this.emote.active) {
+      // Pendant la pose : une touche de déplacement l'annule et rend la main tout de suite
+      const bouge = [t.LEFT, t.RIGHT, t.UP, t.DOWN, t.Z, t.Q, t.S, t.D].some((k) => k.isDown) || croix.vx || croix.vy;
+      if (!bouge) return;
+      this.emote.arreter();
+    }
 
     let vx = 0;
     let vy = 0;
@@ -317,23 +345,60 @@ export default class Chambre extends Phaser.Scene {
       return;
     }
     // Indice au-dessus de sa tête (24 px de haut + 2 px de marge)
+    const texte = typeof cible.texte === 'function' ? cible.texte(this) : cible.texte;
     if (estTactile()) {
-      afficherIndice(this.indiceAction, this, touche('A'), x, y - 26, `${cible.texte} : bouton A`);
+      afficherIndice(this.indiceAction, this, touche('A'), x, y - 26, `${texte} : bouton A`);
     } else {
       afficherIndice(this.indiceAction, this,
-        `${touche('E')} / ${touche('espace')}`, x, y - 26, `${cible.texte} : E ou Espace`);
+        `${touche('E')} / ${touche('espace')}`, x, y - 26, `${texte} : E ou Espace`);
     }
 
     // JustDown = vrai une seule fois par appui (pas en continu si on garde la touche)
     const { E, SPACE } = this.touches;
     if (Phaser.Input.Keyboard.JustDown(E) || Phaser.Input.Keyboard.JustDown(SPACE) || a) {
-      this.interagir(cible.nom);
+      this.interagir(cible);
     }
   }
 
-  interagir(nom) {
+  interagir({ nom, bulle }) {
     if (nom === 'pc') this.parler('pc', () => this.sAsseoir());
-    if (nom === 'lit') this.seReposer();
+    else if (nom === 'lit') this.seReposer();
+    else if (nom === 'tele') this.tele.basculer();
+    else if (nom === 'dressing') this.ouvrirDressing();
+    else if (bulle) this.decrire(nom);
+  }
+
+  // Bulle façon Pokémon (sans portrait) : texte de content/objets.json, le perso est figé
+  decrire(cle) {
+    const lignes = objets[cle];
+    if (!Array.isArray(lignes) || !lignes.length) return;
+    this.figer();
+    dire(this, lignes, () => this.reprendre(), { portrait: false });
+  }
+
+  // Le dressing : menu des tenues, puis la tenue s'applique partout (chambre + OS)
+  async ouvrirDressing() {
+    this.figer();
+    const id = await choisirTenueMenu(this, this.planchesMarche);
+    if (id) choisirTenue(id); // tenues.js prévient la chambre ET l'OS (et retient le choix)
+    this.reprendre();
+  }
+
+  // Perso immobile, indices cachés (dialogue, menu…)
+  figer() {
+    this.bloque = true;
+    this.perso.body.stop();
+    this.perso.anims.stop();
+    this.perso.setFrame(DIRECTIONS[this.direction] * 3);
+    cacherIndice(this.indiceAction);
+    cacherIndice(this.indiceAide);
+  }
+
+  // Rend la main au joueur, sans rejouer la touche qui a fermé le dialogue ou le menu
+  reprendre() {
+    this.oublierTouches();
+    this.dernierMouvement = this.time.now;
+    this.bloque = false;
   }
 
   // ---------- Ambiances ----------
@@ -353,6 +418,7 @@ export default class Chambre extends Phaser.Scene {
     }
     this.perso.setTint(TEINTES[etat.phase] ?? 0xffffff);
     this.boule.regler(etat.isNight); // universel : toutes les nuits, tous les thèmes
+    this.tele.regler(etat.isNight);  // la lumière de la télé : la nuit seulement
   }
 
   // Découpe dans le fond la forme d'un sprite (ses pixels opaques), une seule fois par paire
@@ -427,6 +493,7 @@ export default class Chambre extends Phaser.Scene {
 
   // 1. marche jusque devant la chaise  2. petit saut dessus  3. la caméra plonge vers l'écran
   sAsseoir() {
+    this.tele.eteindre(); // on éteint la télé avant de se mettre au travail
     this.bloque = true;
     this.perso.body.stop();
     this.perso.body.enable = false; // plus de collisions pendant l'animation
@@ -487,7 +554,11 @@ export default class Chambre extends Phaser.Scene {
         this.perso.setFrame(DIRECTIONS.bas * 3);
         this.direction = 'bas';
         this.perso.body.enable = true;
-        this.perso.body.reset(this.perso.x, this.perso.y); // recale la boîte de collision
+        // Recale la boîte de collision sur les pieds. PAS body.reset() : dans Phaser 4.2, reset()
+        // place la boîte au coin haut-gauche du sprite (sa tête) en ignorant setOffset, soit
+        // 19 px trop haut pendant une image.
+        this.perso.body.stop();
+        this.perso.body.updateFromGameObject();
         this.oublierTouches();
         this.dernierMouvement = this.time.now;
         this.bloque = false;

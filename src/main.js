@@ -43,13 +43,15 @@ const config = {
   roundPixels: true,       // positions arrondies au pixel entier (halo, étincelles)
   physics: {
     default: 'arcade',     // physique simple : des boîtes qui se cognent
-    arcade: { debug: false }, // true = affiche les boîtes de collision
+    // Boîtes de collision visibles : en dev seulement, avec ?collisions dans l'adresse
+    arcade: { debug: import.meta.env.DEV && new URLSearchParams(window.location.search).has('collisions') },
   },
   backgroundColor: '#181425',
   scene: [Chambre],
 };
 
 const jeu = new Phaser.Game(config);
+if (import.meta.env.DEV) window.__jeu = jeu; // dev seulement : accès au jeu depuis la console / les tests navigateur
 // Le bouton son se cale sur le canvas : on attend que Phaser l'ait créé
 jeu.events.once('ready', () => {
   // Le canvas n'a pas de texte : on décrit la scène au lecteur d'écran
