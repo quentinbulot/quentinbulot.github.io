@@ -114,6 +114,11 @@ export default class Television {
     if (this.video) {
       this.video.stop();        // pause…
       this.video.seekTo(0);     // …et retour au début : le prochain allumage reprend l'opening
+      // PIÈGE Phaser 4.2 : quand la page redevient visible (onglet refermé, retour sur la fenêtre),
+      // Video.globalResume relance la lecture même après stop(), sauf si la vidéo est marquée
+      // « en pause par le code ». Sans ça, l'opening repartait tout seul, invisible, avec le son.
+      // (play() au prochain allumage enlève cette marque.)
+      this.video.setPaused(true);
       this.video.setVisible(false);
     }
     musiqueTele(false);
