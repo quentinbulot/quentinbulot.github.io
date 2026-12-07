@@ -2,7 +2,7 @@
 // Garde-fous du bug du 7 déc (le perso semblait monter sur les meubles / passer derrière la télé).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { MEUBLES, INTERACTIONS, LIMITES, PIEDS, profondeurMeuble } from '../src/scenes/chambre-plan.js';
+import { MEUBLES, INTERACTIONS, LIMITES, PIEDS, CADRE, profondeurMeuble } from '../src/scenes/chambre-plan.js';
 import objets from '../content/objets.json' with { type: 'json' };
 
 // Boîtes de collision au sol, en coordonnées de la chambre
@@ -10,7 +10,7 @@ const OBSTACLES = MEUBLES.filter(([, , , p]) => p).map(([nom, x, y, [dx, dy, l, 
 const [BX, BY, BL, BH] = LIMITES;
 
 // Boîte des pieds quand les pieds du perso sont en (x, y) (origine 0.5, 1 : x = milieu, y = bas)
-const pieds = (x, y) => ({ x: x - 8 + PIEDS.dx, y: y - 24 + PIEDS.dy, l: PIEDS.largeur, h: PIEDS.hauteur });
+const pieds = (x, y) => ({ x: x - CADRE.largeur / 2 + PIEDS.dx, y: y - CADRE.hauteur + PIEDS.dy, l: PIEDS.largeur, h: PIEDS.hauteur });
 const chevauche = (a, b) => a.x < b.x + b.l && b.x < a.x + a.l && a.y < b.y + b.h && b.y < a.y + a.h;
 function libre(x, y) {
   const p = pieds(x, y);
@@ -19,8 +19,8 @@ function libre(x, y) {
 }
 
 test('les pieds du perso sont une boîte de 10×5 collée au bas de son image', () => {
-  assert.equal(PIEDS.dy + PIEDS.hauteur, 24);
-  assert.equal(PIEDS.dx * 2 + PIEDS.largeur, 16);
+  assert.equal(PIEDS.dy + PIEDS.hauteur, CADRE.hauteur);
+  assert.equal(PIEDS.dx * 2 + PIEDS.largeur, CADRE.largeur);
 });
 
 test('chaque zone d\'interaction a au moins une place libre pour les pieds', () => {

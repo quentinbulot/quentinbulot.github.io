@@ -129,13 +129,13 @@ export default class EmoteJojo {
     const dessinerAura = () => {
       this.aura.clear();
       const ecart = SANS_ANIM ? 0 : [0, 1, 0, -1][pas++ % 4];
-      for (const [rx, ry, c, a] of AURA) ellipse(this.aura, Math.round(x), Math.round(y) - 11, rx + ecart, ry + ecart, c, a);
+      for (const [rx, ry, c, a] of AURA) ellipse(this.aura, Math.round(x), Math.round(y) - 13, rx + ecart, ry + ecart, c, a);
     };
     dessinerAura();
     this.minuteurAura = this.scene.time.addEvent({ delay: 140, loop: true, callback: dessinerAura });
 
     // ゴゴゴ : à gauche, à droite et au-dessus, montent doucement par pas de 1 px
-    const places = [[-15, -16], [15, -20], [0, -32]];
+    const places = [[-16, -18], [16, -24], [0, -40]]; // au-dessus de la tête (cadre 32 px de haut)
     this.gos.forEach((go, i) => {
       const [dx, dy] = places[i];
       go.setPosition(Math.round(x + dx), Math.round(y + dy)).setAlpha(0).setVisible(true);

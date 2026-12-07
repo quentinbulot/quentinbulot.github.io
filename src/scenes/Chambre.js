@@ -13,7 +13,7 @@ import EmoteJojo from '../entities/EmoteJojo.js';
 import { choisirTenueMenu } from '../ui/menu-dressing.js';
 import { TENUES, choisirTenue, tenueActuelle, surChangementTenue } from '../systems/tenues.js';
 import { PLANCHE_POSE_JOJO, POSE_JOJO } from '../systems/medias.js';
-import { MEUBLES, INTERACTIONS, ECRAN_TELE, LIMITES, PIEDS, profondeurMeuble } from './chambre-plan.js';
+import { MEUBLES, INTERACTIONS, ECRAN_TELE, LIMITES, PIEDS, CADRE, profondeurMeuble } from './chambre-plan.js';
 import dialogues from '../../content/dialogues.json'; // les répliques, hors du code
 import objets from '../../content/objets.json';       // les bulles des objets (façon Pokémon)
 
@@ -205,7 +205,7 @@ export default class Chambre extends Phaser.Scene {
   }
 
   // ---------- Tenues (dressing) ----------
-  // Deux textures « vivantes » : perso-tenue (marche, 16×24) et pose-tenue (JoJo-dachi, 32×24).
+  // Deux textures « vivantes » : perso-tenue (marche, cases 24×32) et pose-tenue (JoJo-dachi, 32×32).
   // Ce sont des canvas ; changer de tenue = y recopier la planche de la tenue, et toutes les
   // animations (qui pointent vers ces textures) suivent aussitôt, sans rien recréer.
   creerTexturesTenue() {
@@ -225,15 +225,17 @@ export default class Chambre extends Phaser.Scene {
       ctx.clearRect(0, 0, c.width, c.height);
       return ctx;
     };
-    const { largeur: PL, hauteur: PH, images: PN } = POSE_JOJO;
+    const { largeur: PL, hauteur: H24, images: PN } = POSE_JOJO;
+    const { largeur: L, hauteur: H } = CADRE;
+    const PH = H; // la pose (32×24) est posée en bas d'une case 32×32 : mêmes pieds que la marche
     this.planchesTenue = [
-      planche(48, 96, 'perso-tenue', 16, 24, (c, id) => vider(c).drawImage(this.planchesMarche[id], 0, 0)),
+      planche(L * 3, H * 4, 'perso-tenue', L, H, (c, id) => vider(c).drawImage(this.planchesMarche[id], 0, 0)),
       // La pose JoJo-dachi n'est dessinée qu'en tenue Classique. Les autres tenues gardent leur
       // image de face (avec l'aura et les ゴゴゴ) : jamais de perso dans la mauvaise tenue.
       planche(PL * PN, PH, 'pose-tenue', PL, PH, (c, id) => {
         const ctx = vider(c);
-        if (id === 'classique') ctx.drawImage(image('pose-jojo'), 0, 0);
-        else for (let i = 0; i < PN; i++) ctx.drawImage(this.planchesMarche[id], 0, 0, 16, 24, i * PL + (PL - 16) / 2, PH - 24, 16, 24);
+        if (id === 'classique') ctx.drawImage(image('pose-jojo'), 0, PH - H24);
+        else for (let i = 0; i < PN; i++) ctx.drawImage(this.planchesMarche[id], 0, 0, L, H, i * PL + (PL - L) / 2, 0, L, H);
       }),
     ];
     const desabonner = surChangementTenue((id) => {
@@ -347,10 +349,10 @@ export default class Chambre extends Phaser.Scene {
     // Indice au-dessus de sa tête (24 px de haut + 2 px de marge)
     const texte = typeof cible.texte === 'function' ? cible.texte(this) : cible.texte;
     if (estTactile()) {
-      afficherIndice(this.indiceAction, this, touche('A'), x, y - 26, `${texte} : bouton A`);
+      afficherIndice(this.indiceAction, this, touche('A'), x, y - 34, `${texte} : bouton A`);
     } else {
       afficherIndice(this.indiceAction, this,
-        `${touche('E')} / ${touche('espace')}`, x, y - 26, `${texte} : E ou Espace`);
+        `${touche('E')} / ${touche('espace')}`, x, y - 34, `${texte} : E ou Espace`);
     }
 
     // JustDown = vrai une seule fois par appui (pas en continu si on garde la touche)

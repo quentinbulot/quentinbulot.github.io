@@ -17,8 +17,15 @@ test('exactement 5 tenues, Classique en premier, ids uniques', () => {
   assert.equal(new Set(TENUES.map((t) => t.id)).size, TENUES.length);
 });
 
-test('Classique garde la planche d\'origine (perso.png)', () => {
-  assert.equal(trouverTenue('classique').planche, 'assets/sprites/perso/perso.png');
+test('Classique : son dessin 16×24 d\'origine, recopié en bas au centre de chaque case 24×32', () => {
+  assert.equal(trouverTenue('classique').planche, 'assets/sprites/perso/tenues/avatar-tenue-classique.png');
+});
+
+test('chaque tenue dit où est sa tête (avatar 14×14 de la messagerie, dans la case 24×32)', () => {
+  for (const t of TENUES) {
+    assert.ok(t.tete.x >= 0 && t.tete.x + 14 <= PLANCHE.image.largeur, t.id);
+    assert.ok(t.tete.y >= 0 && t.tete.y + 14 <= PLANCHE.image.hauteur, t.id);
+  }
 });
 
 for (const t of TENUES) {

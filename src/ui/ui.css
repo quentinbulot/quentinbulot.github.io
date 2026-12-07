@@ -321,11 +321,11 @@ body:has(#os:not([hidden])) .manette { display: none; }
 .menu-lit-aide { margin: calc(2 * var(--px)) 0 0; font-size: calc(5 * var(--px)); color: #8b9bb4; text-align: right; }
 
 /* ---------- Dressing (menu-dressing.js) : même boîte que le menu du lit + aperçu de la tenue ---------- */
-.menu-dressing .menu-lit-boite { width: calc(150 * var(--px)); }
-.dressing-corps { display: grid; grid-template-columns: 1fr calc(32 * var(--px)); gap: calc(4 * var(--px)); align-items: center; }
+.menu-dressing .menu-lit-boite { width: calc(166 * var(--px)); }
+.dressing-corps { display: grid; grid-template-columns: 1fr calc(48 * var(--px)); gap: calc(4 * var(--px)); align-items: center; }
 .dressing-apercu {
-  width: calc(32 * var(--px));   /* 16×24 affiché ×2 : nearest-neighbor, aucun flou */
-  height: calc(48 * var(--px));
+  width: calc(48 * var(--px));   /* case 24×32 affichée ×2 : nearest-neighbor, aucun flou */
+  height: calc(64 * var(--px));
   image-rendering: pixelated;
   background: radial-gradient(closest-side, #0099db55, transparent) 50% 100% / 100% calc(10 * var(--px)) no-repeat;
 }

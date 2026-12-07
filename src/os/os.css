@@ -210,13 +210,14 @@
 .conv { display: flex; gap: calc(3 * var(--px)); align-items: center; padding: calc(3 * var(--px)); border-bottom: var(--px) solid var(--gris); }
 .conv.actif { background: #0099db33; }
 .conv small { display: block; font-size: calc(5 * var(--px)); color: #3a4466; }
-/* Avatar = la tête de mon sprite (1re image de face de la planche de la tenue) */
+/* Avatar = la tête de mon sprite : carré 14×14 de la 1re image de face (planche 72×128,
+   coin donné par la tenue : --tete-x / --tete-y, posés par tenues.js) */
 .avatar {
   flex: none;
   width: calc(14 * var(--px));
   height: calc(14 * var(--px));
   border: var(--px) solid var(--noir);
-  background: #c28569 url('/assets/sprites/perso/perso.png') calc(-1 * var(--px)) 0 / calc(48 * var(--px)) calc(96 * var(--px)) no-repeat;
+  background: #c28569 url('/assets/sprites/perso/tenues/avatar-tenue-classique.png') calc(var(--tete-x, 5) * -1 * var(--px)) calc(var(--tete-y, 8) * -1 * var(--px)) / calc(72 * var(--px)) calc(128 * var(--px)) no-repeat;
   image-rendering: pixelated;
 }
 html[data-tenue] .avatar { background-image: var(--sprite-perso); }
@@ -320,11 +321,11 @@ html[data-tenue] .avatar { background-image: var(--sprite-perso); }
   width: calc(28 * var(--px)); height: calc(6 * var(--px)); transform: translateX(-50%);
   background: #3a4466; border: var(--px) solid var(--noir); box-shadow: inset 0 calc(-2 * var(--px)) 0 #262b44;
 }
-/* Sprite 16×24 affiché ×2 (pixels OS) ; perso.png = 3 colonnes × 4 lignes (bas, haut, gauche, droite) */
+/* Case 24×32 affichée ×2 (pixels OS) ; planche = 3 colonnes × 4 lignes (bas, haut, gauche, droite) */
 .perso-tourne {
   position: absolute; left: 50%; bottom: calc(5 * var(--px)); z-index: 1;
-  width: calc(32 * var(--px)); height: calc(48 * var(--px)); transform: translateX(-50%);
-  background: url('/assets/sprites/perso/perso.png') 0 0 / calc(96 * var(--px)) calc(192 * var(--px));
+  width: calc(48 * var(--px)); height: calc(64 * var(--px)); transform: translateX(-50%);
+  background: url('/assets/sprites/perso/tenues/avatar-tenue-classique.png') 0 0 / calc(144 * var(--px)) calc(256 * var(--px));
   image-rendering: pixelated;
   animation: tourne 4s steps(1) infinite;
 }
@@ -333,9 +334,9 @@ html[data-tenue] .perso-tourne { background-image: var(--sprite-perso); }
 /* Bas → droite → haut → gauche : il tourne sur lui-même */
 @keyframes tourne {
   0%   { background-position: 0 0; }
-  25%  { background-position: 0 calc(-144 * var(--px)); }
-  50%  { background-position: 0 calc(-48 * var(--px)); }
-  75%  { background-position: 0 calc(-96 * var(--px)); }
+  25%  { background-position: 0 calc(-192 * var(--px)); }
+  50%  { background-position: 0 calc(-64 * var(--px)); }
+  75%  { background-position: 0 calc(-128 * var(--px)); }
 }
 .perso-carte h3 { margin: 0; font-size: calc(8 * var(--px)); font-weight: 600; text-shadow: var(--px) var(--px) 0 var(--noir); }
 .classe { margin: 0 0 calc(4 * var(--px)); color: #feae34; font-size: calc(5 * var(--px)); }

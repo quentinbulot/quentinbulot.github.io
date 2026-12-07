@@ -25,7 +25,7 @@ export function choisirTenueMenu(scene, planches) {
               <li><button type="button" data-choix="${t.id}"${t.id === actuelle ? ' aria-current="true"' : ''}>${sur(t.nom)}
                 <small>${sur(t.detail)}</small></button></li>`).join('')}
           </ul>
-          <canvas class="dressing-apercu" width="16" height="24" role="img" aria-label="Aperçu de la tenue"></canvas>
+          <canvas class="dressing-apercu" width="24" height="32" role="img" aria-label="Aperçu de la tenue"></canvas>
         </div>
         <p class="menu-lit-aide">Échap : refermer le dressing</p>
       </div>`;
@@ -39,13 +39,13 @@ export function choisirTenueMenu(scene, planches) {
     placer();
     window.addEventListener('resize', placer);
 
-    // Aperçu : 1re image de face de la planche de la tenue (16×24, en haut à gauche)
+    // Aperçu : 1re image de face de la planche de la tenue (case 24×32, en haut à gauche)
     const apercu = el.querySelector('.dressing-apercu');
     const ctx = apercu.getContext('2d');
     const montrer = (id) => {
       ctx.imageSmoothingEnabled = false;
-      ctx.clearRect(0, 0, 16, 24);
-      if (planches[id]) ctx.drawImage(planches[id], 0, 0, 16, 24, 0, 0, 16, 24);
+      ctx.clearRect(0, 0, 24, 32);
+      if (planches[id]) ctx.drawImage(planches[id], 0, 0, 24, 32, 0, 0, 24, 32);
       apercu.setAttribute('aria-label', `Aperçu : tenue ${TENUES.find((t) => t.id === id)?.nom ?? ''}`);
     };
 

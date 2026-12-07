@@ -1,12 +1,13 @@
 # Tenues du dressing : convertit les images IA de quentin (dans D:\Quentin\projet-perso) en PNG
-# transparents pixel art, au format EXACT de perso.png (tenue Classique).
+# transparents pixel art, tous au même format de planche (cases 24×32).
 #
 # 1. Planches de marche (avatar-tenu-*.jpg, 3 colonnes × 4 lignes sur fond blanc) :
 #    - fond = blanc relié aux bords (flood fill, tolérance JPEG) → les blancs DANS le perso restent ;
-#    - chaque image est d'abord relue sur SA grille d'origine (~23 px par pixel → ~21×30 px nets) ;
-#    - puis ramenée à 16×24 (taille de Classique) en retirant les lignes / colonnes qui répètent leur
-#      voisine (aplats) : yeux, contours et jambes sont gardés ;
-#    - contour sombre autour des pieds, profil droit = profil gauche en miroir (même visage) ;
+#    - chaque image est relue sur SA grille d'origine (~23 px par pixel → ~21×30 px nets), SANS
+#      réduction ni retouche (demande de quentin : « qu'ils ressemblent à ça ») ;
+#    - rangée dans une case 24×32 (pieds en bas, tête centrée) : planche 72×128 ;
+#    - seuls nettoyages : carrés blancs entre les pointes des cheveux, blanc parasite sous les pieds ;
+#    - Classique (perso.png, 16×24) est recopiée au même format 24×32.
 #    - sortie 48×96 : lignes bas / haut / gauche / droite, colonnes immobile / pas A / pas B.
 # 2. Portraits de dialogue (avatar_dialogue_*.jpg, fond magenta #FF00FF, grille ~24,4 px) :
 #    - recalage sur la grille de l'image (1 pixel avatar = 1 pixel jeu) ;
@@ -14,6 +15,7 @@
 #    - cadrage commun 72×72 : haut de la tête en haut, bord gauche du buste à gauche.
 #
 # Usage (depuis le dossier portfolio) :  python docs/design/outils/convertir-tenues.py ..
+# (cherche les .jpg dans le dossier donné, par défaut D:\Quentin\projet-perso)
 import sys, os
 import numpy as np
 from PIL import Image
@@ -27,7 +29,8 @@ SORTIE = 'public/assets/sprites/perso/tenues'
 TENUES = {
     'classique': (None, 'avatar_dialogue_portfolio.jpg', True),
     'carreaux': ('avatar-tenu-jean-carreau.jpg', 'avatar_dialogue_jean_carreau_portfolio.jpg', False),
-    'jaune': ('avatar-tenu-chemise-jaunejpg.jpg', 'avatar_dialogue_chemise_jaune_portfolio.jpg', True),
+    'jaune': ('avatar-tenu-chemise-jaune.jpg',  # 2e version (7 déc midi)
+              'avatar_dialogue_chemise_jaune_portfolio.jpg', True),
     'diable': ('avatar-tenu-diable.jpg', 'avatar_dialogue_diable_portfolio.jpg', False),
     'noel': ('avatar-tenu-noel.jpg', 'avatar_dialogue_noel_portfolio.jpg', True),
 }
@@ -93,102 +96,67 @@ def images_natives(src):
     return res
 
 
-def ecart(a, b):
-    alpha = (a[..., 3] > 0) != (b[..., 3] > 0)
-    deux = (a[..., 3] > 0) & (b[..., 3] > 0)
-    couleur = deux & (np.abs(a[..., :3].astype(int) - b[..., :3].astype(int)).sum(-1) > 45)
-    return int(alpha.sum() + couleur.sum())
+# Format commun de TOUTES les planches : 3 × 4 images de 24×32 (72×128). Les planches de quentin
+# gardent leur taille d'origine (~21×30 px, AUCUNE réduction ni retouche du dessin) ; Classique
+# (16×24, perso.png) est recopiée au même format, pieds en bas, centrée.
+CASE_L, CASE_H = 24, 32
 
 
-def retirer(images, n, axe):
-    """Retire n lignes (axe 0) ou colonnes (axe 1), les MÊMES pour les 3 images d'une direction :
-    celles qui ressemblent le plus à leur voisine (aplat de cheveux, de veste…). Les yeux, les
-    contours et les jambes, qui changent d'une ligne à l'autre, restent."""
-    for _ in range(n):
-        L = images[0].shape[axe]
-        couts = []
-        for k in range(L):
-            if axe == 0 and k >= L - 2:  # la semelle et le contour du bas ne partent jamais
-                couts.append(1e9)
-                continue
-            cout = 0
-            for f in images:
-                g = f if axe == 0 else f.transpose(1, 0, 2)
-                if g[k, ..., 3].sum() == 0:
-                    cout -= 1
-                    continue
-                voisins = [ecart(g[k], g[k - 1]) if k > 0 else 1e6, ecart(g[k], g[k + 1]) if k < L - 1 else 1e6]
-                poids = 3 if (axe == 0 and k >= L - 8) or (axe == 1 and abs(k - L / 2) < 4) else 1
-                cout += min(voisins) * poids
-            couts.append(cout)
-        k = int(np.argmin(couts))
-        images = [np.delete(f, k, axis=axe) for f in images]
-    return images
-
-
-def direction(images):
-    """3 images natives d'une direction → 3 images 16×24, pieds en bas, tête au même endroit."""
-    H = max(f.shape[0] for f in images)
-    W = max(f.shape[1] for f in images) + 8
-    alignees = []
-    for f in images:
-        _, xs = np.nonzero(f[3:15, :, 3])  # centre de la tête : stable pendant la marche
-        g = np.zeros((H, W, 4), np.uint8)
-        dx = int(round(W / 2 - (xs.min() + xs.max() + 1) / 2))
-        g[H - f.shape[0]:, dx:dx + f.shape[1]] = f
-        alignees.append(g)
-    ys, xs = np.nonzero(np.any([f[..., 3] > 0 for f in alignees], axis=0))
-    images = [f[ys.min():ys.max() + 1, xs.min():xs.max() + 1] for f in alignees]
-    if images[0].shape[0] > 24:
-        images = retirer(images, images[0].shape[0] - 24, 0)
-    if images[0].shape[1] > 16:
-        images = retirer(images, images[0].shape[1] - 16, 1)
-    sortie = []
-    for f in images:
-        g = np.zeros((24, 16, 4), np.uint8)
-        dx = (16 - f.shape[1]) // 2
-        g[24 - f.shape[0]:, dx:dx + f.shape[1]] = f
-        sortie.append(g)
-    return sortie
+def placer(f, cx):
+    """Image native → case 24×32 : pieds sur la dernière ligne, centre de la tête en cx."""
+    g = np.zeros((CASE_H, CASE_L, 4), np.uint8)
+    ys, xs = np.nonzero(f[..., 3])
+    f = f[:ys.max() + 1]
+    dx = int(round(CASE_L / 2 - cx))
+    for y in range(f.shape[0]):
+        gy = CASE_H - f.shape[0] + y
+        if gy < 0:
+            continue
+        for x in range(f.shape[1]):
+            gx = x + dx
+            if 0 <= gx < CASE_L and f[y, x, 3]:
+                g[gy, gx] = f[y, x]
+    return g
 
 
 def planche(src, pieds_blancs):
     nat = images_natives(src)
-    p = np.zeros((96, 48, 4), np.uint8)
-    for r in range(3):
+    p = np.zeros((CASE_H * 4, CASE_L * 3, 4), np.uint8)
+    for r in range(4):
         images = [nat[(r, c)].copy() for c in range(3)]
+        centres = []
         for f in images:
             haut = np.nonzero(f[..., 3].any(1))[0][0]
             z = f[haut:haut + 3]
             z[z[..., :3].min(-1) > 200] = 0  # petits carrés blancs de l'IA entre les pointes des cheveux
+            bas = np.nonzero(f[..., 3].any(1))[0][-1]
             if not pieds_blancs:
-                z = f[-4:]
+                z = f[bas - 3:bas + 1]
                 z[z[..., :3].min(-1) > 190] = 0  # blanc parasite sous les pieds
-        for c, g in enumerate(direction(images)):
-            if r == 1 and not pieds_blancs:
-                # de dos : bande claire parasite au-dessus des jambes → couleur du pantalon
-                for y in range(22, 12, -1):
-                    for x in range(16):
-                        if g[y, x, 3] and g[y, x, :3].min() > 150 and g[y + 1, x, 3]:
-                            g[y, x] = g[y + 1, x]
-            p[r * 24:(r + 1) * 24, c * 16:(c + 1) * 16] = g
-    # contour sombre autour des pieds : pixel clair au bord du vide (4 lignes du bas) → contour
-    for r in range(3):
-        for c in range(3):
-            f = p[r * 24:(r + 1) * 24, c * 16:(c + 1) * 16]
-            plein = f[..., 3] > 0
-            vide = np.pad(~plein, 1, constant_values=True)
-            bord = vide[:-2, 1:-1] | vide[2:, 1:-1] | vide[1:-1, :-2] | vide[1:-1, 2:]
-            m = plein & bord & (f[..., :3].astype(int).mean(-1) > 110)
-            m[:20] = False
-            f[m] = (20, 16, 23, 255)
-    # droite = gauche en miroir : le même visage des deux côtés
-    for c in range(3):
-        p[72:96, c * 16:(c + 1) * 16] = p[48:72, c * 16:(c + 1) * 16][:, ::-1]
-    q = Image.fromarray(p[..., :3]).quantize(colors=28, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+                if r == 1:  # de dos : bande claire parasite au-dessus des jambes → couleur du pantalon
+                    for y in range(bas - 1, bas - 10, -1):
+                        for x in range(f.shape[1]):
+                            if f[y, x, 3] and f[y, x, :3].min() > 150 and f[y + 1, x, 3]:
+                                f[y, x] = f[y + 1, x]
+            _, xs = np.nonzero(f[haut + 3:haut + 15, :, 3])  # centre de la tête : stable pendant la marche
+            centres.append((xs.min() + xs.max() + 1) / 2)
+        for c, f in enumerate(images):
+            # même décalage pour les 3 images d'une direction (la tête ne tremble pas)
+            p[r * CASE_H:(r + 1) * CASE_H, c * CASE_L:(c + 1) * CASE_L] = placer(f, centres[c])
+    q = Image.fromarray(p[..., :3]).quantize(colors=40, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
     res = np.dstack([np.array(q.convert('RGB')), p[..., 3]])
     res[res[..., 3] == 0] = 0
     return Image.fromarray(res, 'RGBA')
+
+
+def planche_classique(perso):
+    """perso.png (16×24 par image) recopiée telle quelle dans des cases 24×32."""
+    a = np.array(Image.open(perso).convert('RGBA'))
+    p = np.zeros((CASE_H * 4, CASE_L * 3, 4), np.uint8)
+    for r in range(4):
+        for c in range(3):
+            p[r * CASE_H + 8:(r + 1) * CASE_H, c * CASE_L + 4:c * CASE_L + 20] = a[r * 24:(r + 1) * 24, c * 16:(c + 1) * 16]
+    return Image.fromarray(p, 'RGBA')
 
 
 # ---------- Portraits ----------
@@ -236,5 +204,7 @@ if __name__ == '__main__':
     for id, (marche, port, pieds_blancs) in TENUES.items():
         if marche:
             planche(os.path.join(SOURCE, marche), pieds_blancs).save(f'{SORTIE}/avatar-tenue-{id}.png')
+        else:
+            planche_classique('public/assets/sprites/perso/perso.png').save(f'{SORTIE}/avatar-tenue-{id}.png')
         portrait(os.path.join(SOURCE, port)).save(f'{SORTIE}/portrait-{id}.png')
         print('ok', id)

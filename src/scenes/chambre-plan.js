@@ -27,7 +27,10 @@ export const MEUBLES = [
 ];
 
 // Boîte de collision du perso : ses pieds seulement (10×5 px), en bas de son image 16×24
-export const PIEDS = { largeur: 10, hauteur: 5, dx: 3, dy: 19 };
+// Cadre d'une image du perso (toutes les tenues : planches 72×128 = 3 × 4 cases de 24×32)
+export const CADRE = { largeur: 24, hauteur: 32 };
+// Boîte de collision = les pieds, en bas au centre du cadre
+export const PIEDS = { largeur: 10, hauteur: 5, dx: 7, dy: 27 };
 // Zone où les pieds peuvent aller : le parquet (sous les 3 rangées de mur) [x, y, largeur, hauteur]
 export const LIMITES = [8, 44, 208, 124];
 
