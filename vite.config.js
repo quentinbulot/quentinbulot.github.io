@@ -29,7 +29,7 @@ function contenuSEO() {
         const url = (u) => (/^https?:/.test(u) ? u : SITE + u);
         const texte = `
     <section class="lu" aria-label="Version texte du portfolio">
-      <h1>Quentin Bulot, développeur web back-end</h1>
+      <h1>Quentin Bulot, étudiant en BUT MMI</h1>
       <p>${sur(moi.texte)}</p>
       <h2>Mes projets</h2>
       ${projets.map((p) => `<article>
@@ -57,7 +57,7 @@ function contenuSEO() {
             name: 'Quentin Bulot',
             url: SITE,
             image: SITE + 'og-image.png',
-            jobTitle: 'Développeur web back-end (étudiant)',
+            jobTitle: 'Étudiant en BUT MMI',
             description: 'Étudiant en BUT MMI, je cherche un stage de développement web back-end à Caen.',
             alumniOf: moi.formation.map((f) => ({ '@type': 'EducationalOrganization', name: f.lieu })),
             address: { '@type': 'PostalAddress', addressRegion: 'Normandie', addressCountry: 'FR' },

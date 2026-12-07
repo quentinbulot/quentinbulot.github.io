@@ -29,7 +29,7 @@ export function creerMoi() {
       <!-- Mon sprite qui tourne sur lui-même, comme un écran de sélection de personnage -->
       <div class="socle"><div class="perso-tourne" role="img" aria-label="Mon personnage en pixel art"></div></div>
       <h3>Quentin Bulot</h3>
-      <p class="classe">Dev back-end · BUT MMI 2</p>
+      <p class="classe">Étudiant · BUT MMI 2</p>
       <dl class="carac">
         <dt>Région</dt><dd>Normandie</dd>
         <dt>École</dt><dd>IUT Grand Ouest Normandie</dd>
