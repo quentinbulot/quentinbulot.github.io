@@ -312,7 +312,7 @@ html[data-tenue] .avatar { background-image: var(--sprite-perso); }
 /* Socle façon écran de sélection : dalle turquoise + ombre */
 .socle {
   position: relative;
-  height: calc(56 * var(--px));
+  height: calc(70 * var(--px)); /* 64 (case 24×32 ×2) + 5 (dalle) + 1 de marge : les cheveux ne sont plus coupés */
   margin: 0 auto calc(3 * var(--px));
   background: radial-gradient(closest-side, #0099db55, transparent) 50% 100% / 100% calc(16 * var(--px)) no-repeat;
 }
