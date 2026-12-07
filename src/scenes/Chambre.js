@@ -12,7 +12,7 @@ import Television from '../entities/Television.js';
 import EmoteJojo from '../entities/EmoteJojo.js';
 import { choisirTenueMenu } from '../ui/menu-dressing.js';
 import { TENUES, choisirTenue, tenueActuelle, surChangementTenue } from '../systems/tenues.js';
-import { PLANCHE_POSE_JOJO, POSE_JOJO } from '../systems/medias.js';
+import { POSE_JOJO } from '../systems/medias.js';
 import { MEUBLES, INTERACTIONS, ECRAN_TELE, LIMITES, PIEDS, CADRE, profondeurMeuble } from './chambre-plan.js';
 import dialogues from '../../content/dialogues.json'; // les répliques, hors du code
 import objets from '../../content/objets.json';       // les bulles des objets (façon Pokémon)
@@ -88,7 +88,6 @@ export default class Chambre extends Phaser.Scene {
     }
     // Une planche de marche par tenue du dressing (tenues-regles.js) : copiée dans « perso-tenue »
     for (const t of TENUES) this.load.image('tenue:' + t.id, t.planche);
-    this.load.image('pose-jojo', PLANCHE_POSE_JOJO);
     // La bulle « ! » contient 2 images de 12×14 côte à côte → spritesheet
     this.load.spritesheet('bulle', DOSSIER + 'bulle_exclamation.png', {
       frameWidth: 12,
@@ -225,17 +224,16 @@ export default class Chambre extends Phaser.Scene {
       ctx.clearRect(0, 0, c.width, c.height);
       return ctx;
     };
-    const { largeur: PL, hauteur: H24, images: PN } = POSE_JOJO;
+    const { largeur: PL, images: PN } = POSE_JOJO;
     const { largeur: L, hauteur: H } = CADRE;
-    const PH = H; // la pose (32×24) est posée en bas d'une case 32×32 : mêmes pieds que la marche
+    const PH = H; // cases 32×32 : mêmes pieds que la marche
     this.planchesTenue = [
       planche(L * 3, H * 4, 'perso-tenue', L, H, (c, id) => vider(c).drawImage(this.planchesMarche[id], 0, 0)),
-      // La pose JoJo-dachi n'est dessinée qu'en tenue Classique. Les autres tenues gardent leur
-      // image de face (avec l'aura et les ゴゴゴ) : jamais de perso dans la mauvaise tenue.
+      // Émote JoJo-dachi : chaque tenue garde son image de face (avec l'aura et les ゴゴゴ).
+      // L'ancienne pose dessinée (pose-jojo.png) était celle de l'ancien perso : plus utilisée.
       planche(PL * PN, PH, 'pose-tenue', PL, PH, (c, id) => {
         const ctx = vider(c);
-        if (id === 'classique') ctx.drawImage(image('pose-jojo'), 0, PH - H24);
-        else for (let i = 0; i < PN; i++) ctx.drawImage(this.planchesMarche[id], 0, 0, L, H, i * PL + (PL - L) / 2, 0, L, H);
+        for (let i = 0; i < PN; i++) ctx.drawImage(this.planchesMarche[id], 0, 0, L, H, i * PL + (PL - L) / 2, 0, L, H);
       }),
     ];
     const desabonner = surChangementTenue((id) => {

@@ -27,7 +27,7 @@ SORTIE = 'public/assets/sprites/perso/tenues'
 # id de la tenue : (planche de marche ou None = perso.png d'origine, portrait)
 # pieds_blancs : la tenue a des chaussures blanches (sinon le blanc près des pieds est un défaut)
 TENUES = {
-    'classique': (None, 'avatar_dialogue_portfolio.jpg', True),
+    'classique': ('avatar-tenu-original.jpg', 'avatar_dialogue_portfolio.jpg', True),  # 7 déc 13h : remplace perso.png
     'carreaux': ('avatar-tenu-jean-carreau.jpg', 'avatar_dialogue_jean_carreau_portfolio.jpg', False),
     'jaune': ('avatar-tenu-chemise-jaune.jpg',  # 2e version (7 déc midi)
               'avatar_dialogue_chemise_jaune_portfolio.jpg', True),

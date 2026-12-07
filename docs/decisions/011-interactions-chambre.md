@@ -13,7 +13,7 @@
 - Fichiers par tenue (7 déc 4h) : quentin a fourni ses propres tenues et portraits ; le palette-swap ne pouvait pas changer la coupe, les accessoires ni le portrait.
 
 ## Conséquences
-- Planches de quentin gardées à leur taille d'origine (~21×30 px, demande du 7 déc midi : « adapte juste leur taille ») : toutes les planches passent en cases 24×32 (72×128), Classique (16×24) y est recopiée telle quelle. Ces tenues font donc ~30 px de haut contre 24 pour Classique. Pieds et collision au même endroit (PIEDS dx 7 dy 27, CADRE dans chambre-plan.js).
-- La pose JoJo-dachi n'existe qu'en Classique : les autres tenues gardent leur image de face pendant l'émote (aura + ゴゴゴ).
+- Planches de quentin gardées à leur taille d'origine (~21×30 px, demande du 7 déc midi : « adapte juste leur taille ») : toutes les planches passent en cases 24×32 (72×128). Classique = nouvelle planche de quentin (avatar-tenu-original.jpg, 7 déc 13h) ; perso.png n'est plus utilisé par le site. Pieds et collision au même endroit (PIEDS dx 7 dy 27, CADRE dans chambre-plan.js).
+- Émote JoJo : l'ancienne pose (pose-jojo.png, ancien perso) n'est plus utilisée ; chaque tenue garde son image de face (aura + ゴゴゴ).
 - Anciennes tenues (JoJo, Streetwear, Techwear, palette-swap) supprimées ; une valeur retenue d'une ancienne tenue redevient Classique.
 - L'opening de JoJo et la musique Fleatopia sont sous droits : risque assumé par quentin (site public).

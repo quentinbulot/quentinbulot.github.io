@@ -1,7 +1,7 @@
 // Tenues du perso (dressing de la chambre) : données PURES, sans navigateur (testées par npm test).
 // Chaque tenue a SES fichiers (plus de palette-swap) :
 // - planche : marche 72×128 = 3 colonnes (immobile, pas A, pas B) × 4 lignes (bas, haut, gauche, droite),
-//   cases de 24×32 (tes dessins gardent leur taille d'origine ~21×30 ; Classique 16×24 y est recopiée) ;
+//   cases de 24×32 (les dessins de quentin gardent leur taille d'origine ~21×30) ;
 // - portrait : 72×72, fond transparent, 1 pixel = 1 pixel jeu (boîte de dialogue).
 // Convertis depuis les images de quentin par docs/design/outils/convertir-tenues.py.
 // Ajouter une tenue = ajouter ses 2 fichiers + un objet ici (l'ordre = l'ordre du menu).
@@ -9,9 +9,9 @@ const DOSSIER = 'assets/sprites/perso/';
 
 export const TENUES = [
   {
-    id: 'classique', nom: 'Classique', detail: 'Veste verte, jean',
+    id: 'classique', nom: 'Classique', detail: 'Veste verte, jean, lunettes',
     planche: DOSSIER + 'tenues/avatar-tenue-classique.png', portrait: DOSSIER + 'tenues/portrait-classique.png',
-    tete: { x: 5, y: 8 }, // avatar de la messagerie : carré 14×14 pris ici dans l'image de face
+    tete: { x: 6, y: 3 }, // avatar de la messagerie : carré 14×14 pris ici dans l'image de face
   },
   {
     id: 'carreaux', nom: 'Veste à carreaux', detail: 'Cravate jaune et noire, casque audio',

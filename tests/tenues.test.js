@@ -17,7 +17,7 @@ test('exactement 5 tenues, Classique en premier, ids uniques', () => {
   assert.equal(new Set(TENUES.map((t) => t.id)).size, TENUES.length);
 });
 
-test('Classique : son dessin 16×24 d\'origine, recopié en bas au centre de chaque case 24×32', () => {
+test('Classique : sa planche convertie, au même format que les autres', () => {
   assert.equal(trouverTenue('classique').planche, 'assets/sprites/perso/tenues/avatar-tenue-classique.png');
 });
 

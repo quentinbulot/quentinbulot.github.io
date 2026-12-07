@@ -1,5 +1,5 @@
 // Émote « JoJo-dachi » : la pose, déclenchée en tapant J → O → J → O dans la chambre.
-// - Planche 4 images (pose-jojo.png) en tenue Classique ; les autres tenues gardent leur image de face
+// - Le perso garde l'image de face de sa tenue (planche du dressing)
 //   (texture « pose-tenue » préparée par la chambre, voir creerTexturesTenue).
 // - Images 0 → 1 → 2 → 3, puis la pose finale tenue ~2,8 s.
 // - Des « ゴゴゴ » pixel (Menacing) flottent autour, aura violette et dorée en paliers (ADD, zéro flou).
