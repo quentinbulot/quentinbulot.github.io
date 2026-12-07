@@ -1,6 +1,7 @@
 // API du portfolio (Express 5). Lancement : npm run dev (redémarre à chaque modif)
 import express from 'express';
 import cors from 'cors';
+import helmet from 'helmet';
 import projets from './routes/projets.js';
 import contact from './routes/contact.js';
 import admin from './routes/admin.js';
@@ -14,9 +15,15 @@ const DEMARRAGE = Date.now(); // pour savoir depuis quand le serveur est réveil
 // (sinon la limite de 3 messages/heure s'appliquerait à tout le monde d'un coup)
 app.set('trust proxy', 1);
 
+// helmet : ajoute d'un coup les en-têtes de sécurité conseillés (nosniff, HSTS, CSP, anti-iframe…)
+// et retire « X-Powered-By: Express » (inutile de dire à un attaquant ce qui tourne derrière).
+// cross-origin : les captures des projets (/api/projets/:id/image) doivent pouvoir s'afficher
+// sur quentinbulot.github.io, qui est une autre origine que l'API.
+app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
+
 // CORS : le navigateur bloque les appels d'une autre origine (ex. jeu sur :5173 → API sur :3000)
 // sauf si l'API autorise cette origine. Liste dans .env : ORIGINES=http://localhost:5173,https://…
-const ORIGINES = (process.env.ORIGINES || 'http://localhost:5173').split(',');
+const ORIGINES = (process.env.ORIGINES || 'http://localhost:5173').split(',').map((o) => o.trim()); // trim : tolère « a, b »
 app.use(cors({ origin: ORIGINES }));
 
 // Middleware : lit le corps JSON des requêtes POST (pour /api/contact)

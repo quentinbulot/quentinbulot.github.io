@@ -5,6 +5,16 @@
 const IMAGE_MAX = 300 * 1024; // 300 Ko
 const TYPES_IMAGE = ['image/png', 'image/jpeg', 'image/webp'];
 
+// Le type annoncé (« data:image/png… ») se falsifie facilement : on lit aussi les premiers octets
+// du fichier, sa « signature », qui dit ce qu'il est vraiment.
+function vraieImage(octets, type) {
+  const debut = (n, a = 0) => octets.subarray(a, a + n).toString('latin1');
+  if (type === 'image/png') return debut(8) === '\x89PNG\r\n\x1a\n';
+  if (type === 'image/jpeg') return debut(3) === '\xff\xd8\xff';
+  if (type === 'image/webp') return debut(4) === 'RIFF' && debut(4, 8) === 'WEBP';
+  return false;
+}
+
 const texte = (v, max) => typeof v === 'string' && v.trim().length > 0 && v.length <= max;
 // Liste de textes : au plus 20 éléments, chacun non vide et pas trop long
 const listeTextes = (v) => Array.isArray(v) && v.length <= 20 && v.every((t) => texte(t, 200));
@@ -58,6 +68,7 @@ export function validerProjet(corps) {
     }
     const octets = Buffer.from(morceaux[2], 'base64'); // base64 (texte) → octets du fichier
     if (octets.length > IMAGE_MAX) return { erreur: 'Image trop lourde : 300 Ko max.' };
+    if (!vraieImage(octets, morceaux[1])) return { erreur: "Ce fichier n'est pas une vraie image PNG, JPEG ou WebP." };
     projet.image = { octets, type: morceaux[1] };
   }
 
