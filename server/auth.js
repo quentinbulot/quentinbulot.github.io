@@ -15,14 +15,15 @@ export function motDePasseCorrect(mdp) {
 }
 
 // Jeton signé avec JWT_SECRET : impossible à fabriquer ou modifier sans la clé
-export const creerJeton = () => jwt.sign({ role: 'admin' }, process.env.JWT_SECRET, { expiresIn: DUREE });
+export const creerJeton = () => jwt.sign({ role: 'admin' }, process.env.JWT_SECRET, { algorithm: 'HS256', expiresIn: DUREE });
 
 // Middleware « garde » : à placer devant une route pour la réserver à l'admin.
 // Le navigateur envoie l'en-tête  Authorization: Bearer <jeton>
 export function exigerAdmin(req, res, next) {
   const jeton = (req.get('Authorization') || '').replace(/^Bearer /, '');
   try {
-    jwt.verify(jeton, process.env.JWT_SECRET); // lève une erreur si faux ou expiré
+    // algorithms : on n'accepte QUE l'algorithme qui a signé nos jetons (pas de jeton « alg: none » ou autre)
+    jwt.verify(jeton, process.env.JWT_SECRET, { algorithms: ['HS256'] }); // lève une erreur si faux ou expiré
     next(); // jeton valable : on passe à la route
   } catch {
     res.status(401).json({ erreur: 'Connexion requise.' });

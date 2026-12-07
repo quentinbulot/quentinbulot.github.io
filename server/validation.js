@@ -9,10 +9,22 @@ const texte = (v, max) => typeof v === 'string' && v.trim().length > 0 && v.leng
 // Liste de textes : au plus 20 éléments, chacun non vide et pas trop long
 const listeTextes = (v) => Array.isArray(v) && v.length <= 20 && v.every((t) => texte(t, 200));
 
+// Adresse sûre : chemin interne simple (assets/…) ou vraie URL en https, sans guillemet, chevron ni espace
+// (ces caractères permettraient de sortir de href="…" et d'injecter du code dans la page)
+function urlSure(u) {
+  if (!texte(u, 300) || /["'<>\s\\]/.test(u)) return false;
+  if (/^assets\/[\w\-./]+$/.test(u) && !u.includes('..')) return true;
+  try {
+    return new URL(u).protocol === 'https:'; // new URL lève une erreur si l'adresse est mal formée
+  } catch {
+    return false;
+  }
+}
+
 // Un lien : { label, url, info? }. url peut être null (ex. « Code source » pas encore publié)
 const lienValide = (l) =>
   l && texte(l.label, 40) &&
-  (l.url === null || (texte(l.url, 300) && /^(https:\/\/|assets\/)/.test(l.url))) &&
+  (l.url === null || urlSure(l.url)) &&
   (l.info === undefined || texte(l.info, 150));
 
 export function validerProjet(corps) {

@@ -11,10 +11,13 @@ export const PROJETS = Object.values(fichiers).sort((a, b) => a.ordre - b.ordre)
 
 const BASE = import.meta.env.BASE_URL; // './' en ligne (vite.config.js)
 
-// Échappe le texte venu des JSON avant de le mettre dans du HTML
-const sur = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-// Lien interne (assets/…) → préfixé par BASE ; lien externe (https://…) → tel quel
-const adresse = (url) => (/^https?:/.test(url) ? url : BASE + url);
+// Échappe le texte (JSON ou API) avant de le mettre dans du HTML. « ' » aussi : il ferme url('…') dans style
+const sur = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+// Lien externe (http(s)://…) → tel quel ; sinon chemin interne préfixé par BASE
+// (un « javascript:… » devient « ./javascript:… » : un simple chemin, inoffensif)
+const adresse = (url) => (/^https?:\/\//.test(url) ? url : BASE + url);
+// Adresse prête à aller dans href="…" / src="…" / url('…') : vérifiée PUIS échappée
+const lien = (url) => sur(adresse(url));
 
 let racineOuverte = null; // la fenêtre Projets affichée (pour montrerProjet)
 
@@ -48,10 +51,10 @@ function afficherListe(racine) {
     <p class="chemin">C:\\Quentin\\Projets <span>${PROJETS.length} éléments</span></p>
     <ul class="grille-projets">
       ${PROJETS.map((p) => `
-        <li><button type="button" class="carte-projet" data-id="${p.id}">
+        <li><button type="button" class="carte-projet" data-id="${sur(p.id)}">
           <!-- 2 couches : la vignette pixel (si elle existe) par-dessus la capture recadrée.
                Un projet ajouté depuis l'admin n'a pas de vignette pixel : on voit sa capture. -->
-          <span class="vignette" style="background-image:url('${BASE}assets/projets/vignettes/${p.id}.png'), url('${p.visuel ? adresse(p.visuel) : ''}')"></span>
+          <span class="vignette" style="background-image:url('${BASE}assets/projets/vignettes/${encodeURIComponent(p.id)}.png'), url('${p.visuel ? lien(p.visuel) : ''}')"></span>
           <span class="carte-titre">${sur(p.titre)}</span>
         </button></li>`).join('')}
     </ul>`;
@@ -67,8 +70,8 @@ function afficherFiche(racine, p) {
   racine.innerHTML = `
     <p class="chemin"><button type="button" class="bouton-pixel retour">&lt; Projets</button> ${sur(p.titre)}</p>
     <article class="fiche">
-      ${capture ? `<a class="capture" href="${adresse(capture)}" target="_blank" rel="noopener">
-        <img src="${adresse(capture)}" alt="Capture du projet ${sur(p.titre)}"><span class="lu"> (agrandir, nouvel onglet)</span>
+      ${capture ? `<a class="capture" href="${lien(capture)}" target="_blank" rel="noopener">
+        <img src="${lien(capture)}" alt="Capture du projet ${sur(p.titre)}"><span class="lu"> (agrandir, nouvel onglet)</span>
       </a>` : '<span></span>'}
       <div class="fiche-texte">
         <h3>${sur(p.titre)}</h3>
@@ -80,7 +83,7 @@ function afficherFiche(racine, p) {
           ${p.outils.map((t) => `<li>${sur(t)}</li>`).join('')}
         </ul>
         ${liens.length ? `<p class="liens">${liens.map((l) => `
-          <a class="bouton-pixel jaune" href="${adresse(l.url)}" target="_blank" rel="noopener">${sur(l.label)}<span class="lu"> (nouvel onglet)</span></a>
+          <a class="bouton-pixel jaune" href="${lien(l.url)}" target="_blank" rel="noopener">${sur(l.label)}<span class="lu"> (nouvel onglet)</span></a>
           ${l.info ? `<small>${sur(l.info)}</small>` : ''}`).join('')}</p>` : ''}
       </div>
     </article>`;

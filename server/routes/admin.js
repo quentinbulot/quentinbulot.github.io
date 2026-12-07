@@ -13,8 +13,18 @@ const limite = rateLimit({
   message: { erreur: 'Trop d\'essais, réessaie dans 15 minutes.' },
 });
 
+// Filet n°2 (après le filet par IP, pour qu'une seule IP bloquée ne le remplisse pas), indépendant de l'IP : 20 essais ratés par heure pour TOUT le monde réuni.
+// Un attaquant qui change d'IP à chaque essai est bloqué quand même (au pire, moi aussi pendant 1 h).
+const limiteGlobale = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: 20,
+  skipSuccessfulRequests: true,
+  keyGenerator: () => 'tous', // même « clé » pour chaque requête = un seul compteur partagé
+  message: { erreur: 'Trop d\'essais sur l\'espace admin, réessaie dans une heure.' },
+});
+
 // POST /api/admin/connexion  { motDePasse } → { jeton }
-router.post('/connexion', limite, (req, res) => {
+router.post('/connexion', limite, limiteGlobale, (req, res) => {
   if (!process.env.ADMIN_HASH || !process.env.JWT_SECRET) {
     return res.status(503).json({ erreur: 'Espace admin pas encore configuré.' });
   }
