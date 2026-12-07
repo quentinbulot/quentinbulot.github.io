@@ -7,7 +7,7 @@
 #      réduction ni retouche (demande de quentin : « qu'ils ressemblent à ça ») ;
 #    - rangée dans une case 24×32 (pieds en bas, tête centrée) : planche 72×128 ;
 #    - seuls nettoyages : carrés blancs entre les pointes des cheveux, blanc parasite sous les pieds ;
-# 2. Pose JoJo-dachi de chaque tenue (pose-<id>.png, 4 images 32×32), faite depuis son image de face.
+# 2. Pose de Giorno de chaque tenue (pose-<id>.png, 4 images 32×32), faite depuis son image de face.
 #    - sortie 48×96 : lignes bas / haut / gauche / droite, colonnes immobile / pas A / pas B.
 # 2. Portraits de dialogue (avatar_dialogue_*.jpg, fond magenta #FF00FF, grille ~24,4 px) :
 #    - recalage sur la grille de l'image (1 pixel avatar = 1 pixel jeu) ;
@@ -160,7 +160,7 @@ def planche_classique(perso):
 
 
 # ---------- Pose JoJo-dachi (touches J O J O) ----------
-# Même pose que l'ancienne pose-jojo.png, refaite pour CHAQUE tenue depuis son image de face.
+# Pose de Giorno, faite pour CHAQUE tenue depuis son image de face (demande de quentin, 7 déc 16h30).
 L, H, PL = CASE_L, CASE_H, 32
 
 
@@ -186,60 +186,43 @@ def analyse(f):
     return rows, top, cou, b0, b1, A
 
 def pose(f):
-    """Pose JoJo-dachi (4 images 32×32) fabriquée à partir de l'image de face de la tenue :
-    jambes écartées, main droite qui monte devant l'œil, bras gauche tendu sur le côté."""
+    """Pose de Giorno (JoJo partie 5), 4 images 32×32 fabriquées depuis l'image de face de la tenue :
+    poing devant la poitrine (avant-bras en travers), autre main descendue vers le bassin, déhanché."""
     rows, top, cou, b0, b1, A = analyse(f)
     xl = min(rows[y][0] for y in range(b0, b1+1)); xr = max(rows[y][1] for y in range(b0, b1+1))
     brasG = f[b0:b1+1, xl:xl+A].copy(); brasD = f[b0:b1+1, xr-A+1:xr+1].copy()
-    corps = f.copy()
-    corps[b0:b1+1, xl:xl+A] = 0; corps[b0:b1+1, xr-A+1:xr+1] = 0
-    # contour sur les nouveaux bords du torse
+    corps = f.copy(); corps[b0:b1+1, xl:xl+A] = 0; corps[b0:b1+1, xr-A+1:xr+1] = 0
     noir = np.array([10, 8, 12, 255], np.uint8)
     for y in range(b0, b1+1):
         for x in (xl+A, xr-A):
             if corps[y, x, 3]: corps[y, x] = noir
     hanche = b1 + 1
-    cx = (xl + xr) // 2
-    def jambes(img, d):
-        out = img.copy()
-        out[hanche:, :] = 0
-        g = img[hanche:, :cx+1]; dr = img[hanche:, cx+1:]
-        for y in range(g.shape[0]):
-            for x in range(g.shape[1]):
-                if g[y, x, 3] and 0 <= x - d: out[hanche+y, x-d] = g[y, x]
-            for x in range(dr.shape[1]):
-                if dr[y, x, 3] and cx+1+x+d < img.shape[1]: out[hanche+y, cx+1+x+d] = dr[y, x]
-        return out
-    def poser(base, couche, x, y):
-        h, w = couche.shape[:2]
-        for j in range(h):
-            for i in range(w):
-                if couche[j, i, 3] and 0 <= y+j < H and 0 <= x+i < base.shape[1]:
-                    base[y+j, x+i] = couche[j, i]
-    def case(img):
-        c = np.zeros((H, PL, 4), np.uint8); c[:, 4:4+L] = img; return c
+    def poser(base, c, x, y):
+        for j in range(c.shape[0]):
+            for i in range(c.shape[1]):
+                if c[j, i, 3] and 0 <= y+j < H and 0 <= x+i < base.shape[1]: base[y+j, x+i] = c[j, i]
+    def case(img, pench=0):
+        c = np.zeros((H, PL, 4), np.uint8)
+        if pench:  # haut du corps penché (déhanché façon Giorno)
+            haut = np.zeros_like(img); haut[:hanche] = img[:hanche]; bas = img.copy(); bas[:hanche] = 0
+            poser(c, bas, 4, 0); poser(c, haut, 4 + pench, 0)
+        else:
+            c[:, 4:4+L] = img
+        return c
+    # avant-bras en travers, main (poing) vers la droite, devant la poitrine
+    travers = np.rot90(brasG, 1)
+    peau = lambda c: ((c[..., 0].astype(int) > 150) & (c[..., 1].astype(int) > 100) & (c[..., 2].astype(int) > 70) & (c[..., 0].astype(int) > c[..., 2].astype(int) + 40)).sum()
+    if peau(travers[:, :2]) > peau(travers[:, -2:]): travers = travers[:, ::-1]
     images = [case(f)]
-    oeil = top + round(0.5 * (cou - top))
-    def leve(montee):
-        # bras retourné (main en haut), allongé jusqu'à l'épaule
-        b = brasD[::-1]
-        haut = b0 - montee
-        manque = (b0 + 1) - (haut + b.shape[0])
-        if manque > 0: b = np.concatenate([b] + [b[-2:-1]] * manque, axis=0)
-        return b, haut
-    hor = np.rot90(brasG, -1)  # main vers la gauche
-    while hor.shape[1] < 8:  # bras tendu assez long : on rallonge la manche côté épaule
-        hor = np.concatenate([hor, hor[:, -2:-1]], axis=1)
-    # 1 : jambes s'écartent un peu, main droite qui monte (à l'épaule)
-    i1 = case(jambes(corps, 1)); poser(i1, brasG, xl+4, b0)
-    b, h = leve((b1 - b0) // 2); poser(i1, b, xr-A+1+4, h); images.append(i1)
-    # 2 : main sur le visage, bras gauche qui part sur le côté
-    i2 = case(jambes(corps, 2)); b, h = leve(b0 - oeil); poser(i2, b, xr-A+1+4-1, h)
-    poser(i2, hor, xl+4-hor.shape[1]+A, b0+1); images.append(i2)
-    # 3 : pose finale : bras gauche tendu, main devant l'œil
-    i3 = case(jambes(corps, 2)); b, h = leve(b0 - oeil + 1); poser(i3, b, xr-A+1+4-2, h)
-    poser(i3, hor, xl+4-hor.shape[1]+A-2, b0); images.append(i3)
-    # miettes isolées (bouts de main restés près des hanches) : retirées
+    # 1 : le bras gauche se plie, la main droite descend vers la hanche
+    i1 = case(corps); poser(i1, brasG[1:], xl+4+1, b0-1); poser(i1, brasD, xr-A+1+4-1, b0+1); images.append(i1)
+    # 2 et 3 : pose de Giorno : poing devant la poitrine, main droite sur la hanche, déhanché
+    for pench in (1, 1):
+        i = case(corps, pench)
+        poser(i, brasD, xr-A+1+4-3+pench, b0+2)            # main droite descendue vers le bassin
+        poser(i, travers, xl+4+pench+1, b0-1)                     # avant-bras en travers, poing sur la poitrine
+        images.append(i)
+    images[3] = images[3].copy()
     for im in images:
         lab, n = ndimage.label(im[..., 3] > 0)
         if n > 1:

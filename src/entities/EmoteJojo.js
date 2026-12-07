@@ -1,5 +1,5 @@
 // Émote « JoJo-dachi » : la pose, déclenchée en tapant J → O → J → O dans la chambre.
-// - Planche 4 images de la tenue active (tenues/pose-<id>.png, une pose par tenue)
+// - Pose de Giorno : planche 4 images de la tenue active (tenues/pose-<id>.png, une par tenue)
 //   (texture « pose-tenue » préparée par la chambre, voir creerTexturesTenue).
 // - Images 0 → 1 → 2 → 3, puis la pose finale tenue ~2,8 s.
 // - Des « ゴゴゴ » pixel (Menacing) flottent autour, aura violette et dorée en paliers (ADD, zéro flou).
@@ -77,9 +77,10 @@ export default class EmoteJojo {
     scene.anims.create({
       key: 'jojo-dachi',
       frames: [
-        { key: 'pose-tenue', frame: 0, duration: 120 },
-        { key: 'pose-tenue', frame: 1, duration: 110 },
-        { key: 'pose-tenue', frame: 2, duration: 150 },
+        // Rapide (~0,15 s) : le perso claque la pose d'un coup, façon Giorno
+        { key: 'pose-tenue', frame: 0, duration: 40 },
+        { key: 'pose-tenue', frame: 1, duration: 50 },
+        { key: 'pose-tenue', frame: 2, duration: 60 },
         { key: 'pose-tenue', frame: 3, duration: 100 },
       ],
       repeat: 0,
